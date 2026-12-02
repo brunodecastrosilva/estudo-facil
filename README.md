@@ -1,14 +1,14 @@
 # Estudo Fácil
 
-Estudo para os concursos da ANPD (Especialista em Regulação de Proteção de Dados, banca Cebraspe: o foco) e do Cofen
-(Analista Técnico, banca Instituto Quadrix), feito para estudar no caminho, pelo celular. O app **entrega a teoria em
+Estudo para os concursos da ANPD (Especialista em Regulação de Proteção de Dados, banca Cebraspe: o foco) , do Cofen
+(Analista Técnico, banca Instituto Quadrix) e do CONFEF (Analista de Projetos, banca Instituto Quadrix), feito para estudar no caminho, pelo celular. O app **entrega a teoria em
 capítulos**, diz qual é a próxima leitura, traz de volta o que foi lido em **cartões de conceito**, mostra a **lei seca**
 de cada capítulo e mantém o hábito com a sequência de dias. **As questões são resolvidas fora do app, no Tec Concursos.**
 
-Versão **1.18.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
+Versão **1.19.0** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
 
 > **Fase de testes fechada (provisória).** Desde a 1.1.0 o app é de uso exclusivo do Bruno; desde a 1.13.0, voltado aos
-> concursos da ANPD e do Cofen. Na 1.15.0 ele foi refeito no desenho combinado em 26/11/2026 ("estudo no ônibus"). No
+> concursos da ANPD e do Cofen (e, desde a 1.19.0, do CONFEF). Na 1.15.0 ele foi refeito no desenho combinado em 26/11/2026 ("estudo no ônibus"). No
 > futuro volta a ser publicado para o público geral. Veja "Exceções ao padrão".
 
 Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e Guitarra Fácil) e segue o
@@ -33,9 +33,10 @@ Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e
   seguinte. O capítulo inteiro só volta à fila quando **mais da metade** dos cartões dele está como "não lembrei"
 - **Sequência:** o dia vale com um capítulo concluído **ou** com 5 cartões respondidos em Relembrar (ou todos os do dia, se forem menos). Sábado e
   domingo são livres: não quebram a sequência e, com estudo, somam. A cada 7 dias seguidos entra uma folga (até 2)
-- **Fila de leitura até 28/02/2027:** primeiro o que serve aos dois concursos (Português, Direito Administrativo,
-  Constitucional e LGPD); depois contratos e o resto do Cofen; o que é só da ANPD, depois da prova do Cofen. Só entra na
-  fila o assunto que já tem apostila
+- **Fila de leitura até 28/02/2027:** primeiro o que serve aos concursos e também à ANPD (Português, Direito
+  Administrativo, Constitucional e LGPD); depois contratos e o resto do Cofen (o que o CONFEF também cobra vem junto);
+  depois o que é só do CONFEF (prova em 07/03/2027); o que é só da ANPD, por último. Depois da prova do Cofen, o CONFEF
+  puxa a fila. Só entra na fila o assunto que já tem apostila
 - **Edital = painel:** cobertura em porcentagem (assuntos concluídos sobre assuntos do edital), contagem regressiva de
   cada prova, as datas importantes e as disciplinas, assunto por assunto. É lá que os números ficam. O assunto estudado
   por outro material pode ser marcado à mão (não faz o dia valer)
@@ -106,7 +107,7 @@ Ao mudar a versão, atualize também o `?v=` dos arquivos no `index.html`.
 |---|---|
 | `index.html` | moldura da página: barra de cima, navegação e a política de segurança (CSP) |
 | `estilo.css` | identidade visual "caderno e marca-texto" e todas as telas |
-| `editais.js` | a biblioteca: o plano da ANPD (edital previsto, banca Cebraspe) e o edital do Cofen (publicado, banca Instituto Quadrix), com os assuntos em comum ligados |
+| `editais.js` | a biblioteca: o plano da ANPD (edital previsto, banca Cebraspe) e os editais do Cofen e do CONFEF (publicados, banca Instituto Quadrix), com os assuntos em comum ligados |
 | `app.js` | motor: dados, fila de leitura, cartões, o dia e a sequência, pontos, cobertura do edital e sincronização |
 | `jogo.js` | níveis, medalhas (séries em quatro metais, desenhadas e em 3D) e a festa do dia |
 | `telas.js` | Hoje, Edital, a ficha do assunto, Medalhas, Resumo semanal e Mais |
@@ -146,7 +147,7 @@ Regras:
   guardados para reler (ainda não concluídos); por último, as doses de lei dos capítulos concluídos. Em Hoje, a dose
   aparece como segunda opção ("Lei seca do capítulo") e os cartões do dia vêm antes da leitura. Sem nada pendente, a leitura mais antiga volta como
   sugestão. O capítulo em que a leitura parou no meio vem antes de tudo;
-- **ordem dos assuntos:** grupo (comum aos dois concursos, só Cofen, só ANPD), disciplina (`ORDEM_DISC`, em `app.js`) e
+- **ordem dos assuntos:** grupo (comum à prova mais perto e à ANPD, só das provas perto, só da prova seguinte, só ANPD; as provas perto são as do Cofen e do CONFEF, em `PROVAS_PERTO`), disciplina (`ORDEM_DISC`, em `app.js`) e
   a ordem do edital. Depois da prova de um concurso, o que só ele cobra vai para o fim;
 - **cartões:** nascem com volta no dia seguinte; "Lembrei" sobe de caixa (3, 7, 15, 30 e 60 dias); "Não lembrei" volta
   para o começo (1 dia). A rodada tem até 15 cartões. A medalha nova espera o fim da rodada;
@@ -173,7 +174,7 @@ mostrar. O arquivo é público: não entra nome, e-mail nem nada pessoal.
 | Exceção | Por quê |
 |---|---|
 | Código dividido em vários `.js`, carregados com `?v=<versão>` | Regras do Estudo Fácil, Art. 5º (exceção já aprovada) |
-| **Fase de testes fechada (desde a 1.1.0, provisória):** o app é de uso exclusivo do Bruno e só dos concursos dele (ANPD e Cofen); a página pede para não entrar em buscadores (`noindex`) e os outros apps não devem listá-lo em "Outros apps da família" | Decisão do Bruno em 16/11/2026. Exceção ao Código, Art. 10 (app feito para o mercado), e às Regras do Estudo Fácil, Art. 1º (controle de estudos geral). No futuro o app volta a ser publicado para o público geral. Registrada no Painel do Integrador (Art. 5º, III) |
+| **Fase de testes fechada (desde a 1.1.0, provisória):** o app é de uso exclusivo do Bruno e só dos concursos dele (ANPD, Cofen e CONFEF); a página pede para não entrar em buscadores (`noindex`) e os outros apps não devem listá-lo em "Outros apps da família" | Decisão do Bruno em 16/11/2026. Exceção ao Código, Art. 10 (app feito para o mercado), e às Regras do Estudo Fácil, Art. 1º (controle de estudos geral). No futuro o app volta a ser publicado para o público geral. Registrada no Painel do Integrador (Art. 5º, III) |
 | **Sem guia (desde a 1.3.0, provisória)** | Decisão do Bruno em 16/11/2026: na fase fechada o guia deixa o app extenso e não ajuda quem é o único usuário. Exceção ao Código, Arts. 77 a 80. Volta, refeito, quando o app for aberto ao público. Registrada no Painel do Integrador |
 | **Desenho "estudo no ônibus" (desde a 1.15.0):** a barra de baixo é Hoje, Apostilas, Estudar (a leitura sugerida), Relembrar e Mais; não há cadastro de editais nem de disciplinas; as guias próprias dos Ajustes são Rotina e Medalhas e apresentação | Escopo fechado com o Bruno em 26/11/2026. Diverge das Regras do Estudo Fácil, Arts. 6º a 10, até o texto das Regras ser atualizado (pendência para o Bruno e para o Painel do Integrador, D18) |
 

@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.18.2';
+const VERSAO = '1.19.0';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -263,15 +263,22 @@ function responderCartao(id, lembrou) {
 }
 
 /* ---------- a fila de leitura ----------
-   Até a prova do Cofen (28/02/2027): primeiro o que serve aos dois concursos (Português, Direito Administrativo,
-   Constitucional e LGPD); depois contratos e o resto do Cofen; o que é só da ANPD fica para depois dessa prova.
+   Até a prova do Cofen (28/02/2027): primeiro o que serve aos concursos e também à ANPD (Português, Direito
+   Administrativo, Constitucional e LGPD); depois contratos e o resto do Cofen (o que o CONFEF também cobra vem junto);
+   depois o que é só do CONFEF (prova em 07/03/2027);
+   o que é só da ANPD fica para depois dessas provas. Prova já feita não puxa mais a fila: o CONFEF passa para a frente.
    Só entra na fila o assunto que já tem apostila. Depois de cada capítulo vem a dose de lei seca dele. */
 const ORDEM_DISC = ['anpd-lp', 'anpd-da', 'anpd-dc', 'anpd-lgpd', 'cofen-ct'];
+const PROVAS_PERTO = ['cofen', 'confef'];
 function ordemDoAssunto(t) {
   const h = hojeISO(), cobra = c => c.disc.some(d => !d.fora && d.topicos.includes(t.id));
   // concurso com a prova já feita não puxa mais a fila: o que só ele cobra vai para o fim
-  const A = concursosAtivos().filter(c => !c.dataProva || c.dataProva >= h), cofen = A.find(c => c.base === 'cofen');
-  const grupo = !A.some(cobra) ? 3 : !cofen ? 0 : cobra(cofen) ? (A.some(c => c !== cofen && cobra(c)) ? 0 : 1) : 2;
+  const A = concursosAtivos().filter(c => !c.dataProva || c.dataProva >= h);
+  const perto = PROVAS_PERTO.map(b => A.find(c => c.base === b)).filter(Boolean), P = perto[0];
+  // 0: a prova mais perto e a ANPD cobram; 1: só as provas perto (contratos e o resto do Cofen, e o que o CONFEF também
+  // cobra); 2: só a prova seguinte (o que é só do CONFEF); 3: só a ANPD
+  const grupo = !A.some(cobra) ? 4 : !P ? 0 : cobra(P) ? (A.some(c => !perto.includes(c) && cobra(c)) ? 0 : 1)
+    : perto.slice(1).some(cobra) ? 2 : 3;
   const i = ORDEM_DISC.indexOf(t.m), disc = i >= 0 ? i : 50 + DB.materias.findIndex(m => m.id === t.m);
   return grupo * 1e6 + disc * 1e3 + (t.ordem || 0);
 }
@@ -320,7 +327,10 @@ function agendarPintura() { if (pintarPendente) return; pintarPendente = true; r
 window.addEventListener('storage', e => { if (e.key === KEY + 'db') { const b = arrumarBanco(LS.get('db', null)); if (b) { DB = b; fotografar(); VER++; agendarPintura(); } } });
 
 /* ---------- Kit Fácil: avaliação, sobre, cópia de segurança, tema e sincronização ---------- */
-const NOVIDADES = [{ versao: '1.18.2', itens: [
+const NOVIDADES = [{ versao: '1.19.0', itens: [
+  'Edital do CONFEF (Analista de Projetos) no app, ao lado do Cofen e da ANPD. A prova é em 07/03/2027, uma semana depois da do Cofen.',
+  'O que o CONFEF cobra e os outros também conta para todos. A fila continua começando pelo que serve a mais de um concurso.',
+] }, { versao: '1.18.2', itens: [
   'Hoje: a semana vai de segunda a domingo, e a linha dos cartões se chama Cartões de hoje.',
   'Leitura: o tamanho da letra ficou na linha da volta, e a barrinha de progresso virou um traço no alto. O texto começa logo abaixo do título.',
 ] }, { versao: '1.18.1', itens: [
@@ -363,7 +373,7 @@ let SY = null;
 const ocupadoApp = () => (typeof aberturaAtiva === 'function' && aberturaAtiva()) || (typeof festaAberta !== 'undefined' && festaAberta);
 KitFacil.iniciar({
   app: 'estudo-facil', nome: 'Estudo Fácil', versao: VERSAO, icone: 'icons/icon-192.png',
-  resumo: 'Estudo para os concursos da ANPD e do Cofen: apostilas em capítulos, cartões para relembrar, leis na íntegra, edital com cobertura e datas, discursiva e medalhas.',
+  resumo: 'Estudo para os concursos da ANPD, do Cofen e do CONFEF: apostilas em capítulos, cartões para relembrar, leis na íntegra, edital com cobertura e datas, discursiva e medalhas.',
   tela: () => (typeof tab !== 'undefined' ? tab : 'hoje'), exemploDados: 'os capítulos concluídos, os cartões e as medalhas',
   abrirAjustes: secao => { if (secao || tab !== 'ajustes') abrirAjustes(); else fecharAjustes(); },
   emAjustes: () => typeof tab !== 'undefined' && tab === 'ajustes',

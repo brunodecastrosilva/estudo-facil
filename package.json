@@ -1,7 +1,7 @@
 {
   "name": "estudo-facil",
-  "version": "1.18.2",
-  "description": "Estudo Fácil: estudo para os concursos da ANPD e do Cofen, com apostilas em capítulos, cartões para relembrar, leis na íntegra, edital com cobertura e datas, sequência de dias e medalhas. App web instalável (PWA) do Projeto Fácil.",
+  "version": "1.19.0",
+  "description": "Estudo Fácil: estudo para os concursos da ANPD, do Cofen e do CONFEF, com apostilas em capítulos, cartões para relembrar, leis na íntegra, edital com cobertura e datas, sequência de dias e medalhas. App web instalável (PWA) do Projeto Fácil.",
   "private": true,
   "type": "module",
   "scripts": {

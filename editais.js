@@ -475,4 +475,148 @@ const EDITAL_COFEN = {
   ]
 };
 
-const BIBLIOTECA = [EDITAL_ANPD, EDITAL_COFEN];
+/* CONFEF 2026 · Analista de Projetos (código 406), banca Instituto Quadrix. Edital nº 1, de 1º/12/2026.
+   Conferido em 02/12/2026 no PDF do edital e no PDF do cronograma, os dois na página oficial do concurso no Instituto
+   Quadrix: vagas e salário (item 2.1.2), requisito (Anexo II, item 2.7), etapas e número de itens (item 10), pontuação e
+   notas mínimas (item 11.4), aprovados para a discursiva (item 11.4.5), discursiva (item 12), objetos de avaliação
+   (item 18) e as datas do cronograma. O edital não tem prova de títulos. Ele só dá o total de itens de cada bloco
+   (40, 30 e 50): a divisão por disciplina é ESTIMATIVA do app.
+   Integração: o que o Cofen ou a ANPD já cobram usa a MESMA disciplina e o MESMO assunto. O bloco "Legislação e Ética na
+   Administração Pública" foi repartido pelas disciplinas que o app já tem (Ética, Constitucional, Administrativo e LGPD)
+   e pela legislação do Sistema CONFEF/CREFs. Assunto novo numa disciplina que já existe entra com id próprio. */
+const daCofen = (m, ...is) => { const T = EDITAL_COFEN.materias.find(x => x.id === m).topicos; return is.length ? is.map(i => T[i]) : [...T]; };
+const soConfef = (pre, nomes) => nomes.map((nome, i) => ({ id: `confef-${pre}-${String(i + 1).padStart(2, '0')}`, nome }));
+const EDITAL_CONFEF = {
+  id: "confef-2027",
+  base: "confef",
+  previsto: false,
+  conferido: "2026-12-02",
+  sigla: "CONFEF",
+  orgao: "Conselho Federal de Educação Física",
+  cargo: "Analista de Projetos (código 406)",
+  banca: "Instituto Quadrix",
+  site: "https://quadrix.org.br/informacoes/3077/",
+  vagas: "1 imediata (ampla concorrência) e cadastro de reserva: 30 de ampla concorrência, 3 para pessoas com deficiência, 13 para pessoas negras, 2 para indígenas e 1 para quilombolas",
+  lotacao: "Brasília/DF",
+  dataEdital: "2026-12-01",
+  dataProva: "2027-03-07",
+  notaPesos: "120 itens de certo ou errado, 1 ponto cada; errado desconta 1 ponto. O edital dá o total de cada bloco (40 básicos, 30 complementares e 50 específicos); a divisão por disciplina é estimativa do Estudo Fácil. Notas mínimas: 10 em básicos, 8 em complementares, 12 em específicos e 34 no total.",
+  fatos: [
+    ["Edital", "Edital nº 1, de 1º/12/2026"],
+    ["Banca", "Instituto Quadrix, a mesma do Cofen"],
+    ["Requisito", "Graduação em Administração, Economia, Engenharias, Políticas Públicas ou áreas afins, com registro no conselho de classe"],
+    ["Vagas", "1 imediata e 49 de cadastro de reserva, em Brasília/DF"],
+    ["Salário", "R$ 9.350,00 mais benefícios; CLT, 40 horas semanais"],
+    ["Inscrições", "De 02/12/2026 a 11/01/2027; taxa de R$ 70,00, paga até 12/01/2027"],
+    ["Prova objetiva", "120 itens de certo ou errado: 40 básicos, 30 complementares e 50 específicos; errado desconta 1 ponto"],
+    ["Notas mínimas", "10 em básicos, 8 em complementares, 12 em específicos e 34 no total"],
+    ["Discursiva", "Texto de 20 a 30 linhas sobre os conhecimentos específicos; vale 10 pontos, mínimo de 5. Só é corrigida a dos 99 primeiros da objetiva (33 de ampla concorrência)"],
+    ["Dia da prova", "07/03/2027, de manhã, com 4 horas para a objetiva e a discursiva; uma semana depois da prova do Cofen"],
+    ["Títulos", "Não há prova de títulos"]
+  ],
+  fases: [
+    { id: "f2", nome: "Cobrir o edital", ini: "2026-12-02", fim: "2027-02-05", ate: "até 30 dias antes da prova",
+      foco: "Até a prova do Cofen, o que os dois cobram já adianta o CONFEF. Depois dela, a semana que sobra é dos específicos de projetos.",
+      metas: [
+        "Gestão de projetos e administração servem aos dois concursos: estude uma vez.",
+        "Leia a Lei 9.696/1998 e o Regimento Interno do CONFEF (Resolução CONFEF nº 448/2022).",
+        "Indicadores, pesquisa e financiamento de projetos são só do CONFEF: deixe para depois do Cofen o que não couber antes."
+      ] },
+    { id: "f3", nome: "Reta final", ini: "2027-02-06", fim: "2027-03-07", ate: "últimos 30 dias",
+      foco: "Revisão, lei seca e questões da banca. Na semana entre as duas provas, só os específicos do CONFEF.",
+      metas: [
+        "Releia a legislação do Sistema CONFEF/CREFs.",
+        "Refaça no Tec as questões que você errou.",
+        "Escreva duas discursivas de 30 linhas sobre gestão ou avaliação de projetos."
+      ] }
+  ],
+  fontes: [
+    ["Página do concurso no Instituto Quadrix (edital e cronograma)", "https://quadrix.org.br/informacoes/3077/"]
+  ],
+  prova: {
+    minPct: 28,
+    naoZerar: true,
+    grupos: [
+      { id: "basicos", nome: "Conhecimentos básicos", q: 40, valor: 1 },
+      { id: "compl", nome: "Conhecimentos complementares", q: 30, valor: 1 },
+      { id: "esp", nome: "Conhecimentos específicos", q: 50, valor: 1 }
+    ]
+  },
+  datas: [
+    { id: "e01", tipo: "publicacao", titulo: "CONFEF: edital publicado", ini: "2026-12-01" },
+    { id: "e02", tipo: "aviso", titulo: "CONFEF: último dia de inscrição", ini: "2027-01-11", acao: true },
+    { id: "e03", tipo: "aviso", titulo: "CONFEF: último dia para pagar a inscrição", ini: "2027-01-12", acao: true },
+    { id: "e04", tipo: "aviso", titulo: "CONFEF: locais e horários de prova", ini: "2027-03-02" },
+    { id: "e05", tipo: "prova", titulo: "CONFEF: provas objetiva e discursiva (de manhã)", ini: "2027-03-07", acao: true },
+    { id: "e06", tipo: "aviso", titulo: "CONFEF: gabarito preliminar", ini: "2027-03-08" },
+    { id: "e07", tipo: "aviso", titulo: "CONFEF: resultado definitivo da objetiva", ini: "2027-04-09" },
+    { id: "e08", tipo: "aviso", titulo: "CONFEF: resultado definitivo da discursiva", ini: "2027-04-29" }
+  ],
+  materias: [
+    /* ----- conhecimentos básicos (40 itens) ----- */
+    { id: "anpd-lp", grupo: "basicos", nome: "Língua Portuguesa", q: 16,
+      topicos: [...daAnpd("anpd-lp", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10), ...daCofen("anpd-lp").filter(x => typeof x !== "string")] },
+    { id: "cofen-rlm", grupo: "basicos", nome: "Raciocínio Lógico e Matemática", q: 12,
+      topicos: daCofen("cofen-rlm", 0, 1, 2, 3, 4, 5, 6, 7, 8, 11, 12, 13, 14) },
+    { id: "cofen-info", grupo: "basicos", nome: "Noções de Informática", q: 12,
+      topicos: [...daCofen("cofen-info", 0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 12), ...soConfef("info", [
+        "Senhas seguras e autenticação em dois fatores",
+        "Uso responsável da inteligência artificial: verificação de informações e proteção de dados"
+      ])] },
+    /* ----- conhecimentos complementares (30 itens): Legislação e Ética na Administração Pública ----- */
+    { id: "confef-leg", grupo: "compl", nome: "Legislação do Sistema CONFEF/CREFs", q: 10, cor: 11,
+      dica: "A lei da casa: a Lei 9.696/1998 é curta e o Regimento Interno diz quem faz o quê. Leia os dois mais de uma vez.",
+      topicos: [
+        "Lei 9.696/1998 e as mudanças da Lei 14.386/2022",
+        "Regulamentação da profissão de Educação Física: registro e fiscalização do exercício profissional",
+        "Natureza jurídica, organização e competências do CONFEF e dos CREFs",
+        "Regimento Interno do CONFEF (Resolução CONFEF nº 448/2022): finalidades, estrutura, composição e competências"
+      ] },
+    { id: "anpd-etica", grupo: "compl", nome: "Ética, integridade e acesso à informação", q: 3,
+      topicos: [...daCofen("anpd-etica").filter(x => typeof x !== "string"), ...daAnpd("anpd-etica", 2)] },
+    { id: "anpd-dc", grupo: "compl", nome: "Direito Constitucional", q: 3, topicos: daAnpd("anpd-dc", 5) },
+    { id: "anpd-da", grupo: "compl", nome: "Direito Administrativo", q: 7,
+      topicos: [...daAnpd("anpd-da", 4, 9), daCofen("anpd-da").find(x => x.id === "cofen-da-02")] },
+    { id: "anpd-lgpd", grupo: "compl", nome: "LGPD (Lei 13.709/2018)", q: 7, topicos: daAnpd("anpd-lgpd", 1, 2, 3, 9, 11, 15) },
+    /* ----- conhecimentos específicos do Analista de Projetos (50 itens) ----- */
+    { id: "cofen-adm", grupo: "esp", nome: "Administração pública e gestão", q: 10,
+      topicos: [...daCofen("cofen-adm"), ...soConfef("adm", [
+        "Planejamento estratégico, tático e operacional: objetivos, metas e planos de ação",
+        "Organização e acompanhamento de atividades: cronogramas, responsabilidades, recursos, riscos e medidas corretivas",
+        "Melhoria contínua e ferramentas da qualidade: PDCA, 5W2H, diagrama de Ishikawa e cinco porquês",
+        "Acompanhamento de prazos, níveis de serviço e resultados: eficiência, eficácia e efetividade"
+      ])] },
+    { id: "cofen-proj", grupo: "esp", nome: "Gestão de projetos", q: 13,
+      topicos: [...daCofen("cofen-proj", 0, 1, 3, 4, 5, 6), ...soConfef("proj", [
+        "Governança, partes interessadas e definição de responsabilidades",
+        "Estrutura analítica do projeto (EAP), cronograma e orçamento",
+        "Linhas de base, controle de mudanças, premissas e dependências",
+        "Encerramento, lições aprendidas e integração ao planejamento institucional"
+      ])] },
+    { id: "confef-ind", grupo: "esp", nome: "Indicadores e informações gerenciais", q: 7, cor: 7,
+      dica: "Saiba a diferença entre KPI e OKR e entre eficiência, eficácia e efetividade: a banca troca uma pela outra.",
+      topicos: [
+        "Indicadores de desempenho: construção e acompanhamento, KPIs e OKRs",
+        "Coleta, organização, validação e análise de dados: estatística descritiva, tabelas e gráficos",
+        "Painéis de acompanhamento e relatórios gerenciais: desvios, causas e recomendações"
+      ] },
+    { id: "confef-pesq", grupo: "esp", nome: "Pesquisa e avaliação de projetos", q: 10, cor: 8,
+      dica: "Metodologia de pesquisa em versão curta: tipos de pesquisa, amostra e os três momentos da avaliação.",
+      topicos: [
+        "Métodos quantitativos, qualitativos e mistos; pesquisa documental e de campo; instrumentos de coleta e amostragem",
+        "Tratamento e análise de dados: noções de inferência estatística, interpretação e limitações",
+        "Avaliação prévia, de processo e de resultados: eficiência, eficácia, efetividade, impacto e custo-benefício",
+        "Ética em pesquisa, proteção dos dados coletados e relatórios técnicos"
+      ] },
+    { id: "confef-fin", grupo: "esp", nome: "Estruturação e financiamento de projetos", q: 10, cor: 1,
+      dica: "Estudo técnico preliminar e termo de referência estão na Lei 14.133/2021: leia com a lei aberta.",
+      topicos: [
+        "Estudo técnico preliminar e termo de referência (Lei 14.133/2021)",
+        "Financiamento: editais, parcerias e convênios; propostas, planos de trabalho e justificativas técnicas",
+        "Cronograma físico-financeiro, contrapartidas e comprovação de entregas",
+        "Prestação de contas de projetos: análise documental e conformidade da execução física e financeira"
+      ] }
+  ]
+};
+
+const BIBLIOTECA = [EDITAL_ANPD, EDITAL_COFEN, EDITAL_CONFEF];

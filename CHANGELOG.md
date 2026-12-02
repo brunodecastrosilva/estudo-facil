@@ -3,6 +3,15 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.19.0 · 2026-12-02
+
+- **Edital do CONFEF no app:** Conselho Federal de Educação Física, Analista de Projetos (código 406), banca Instituto Quadrix, Edital nº 1 de 1º/12/2026. Prova objetiva e discursiva em 07/03/2027, de manhã, uma semana depois da do Cofen. Inscrições até 11/01/2027 (R$ 70,00, pagamento até 12/01).
+- **Conferido no edital e no cronograma oficiais**, na página do concurso no Instituto Quadrix, em 02/12/2026: vagas, salário, requisito, número de itens por bloco, pontuação, notas mínimas, discursiva, objetos de avaliação e datas. O edital só dá o total de cada bloco (40, 30 e 50); a divisão por disciplina é estimativa do app. Não há prova de títulos.
+- **O que os três cobram é o mesmo assunto:** Português, Raciocínio Lógico, Informática, gestão de projetos e administração ligam com o Cofen; LGPD, ética, acesso à informação, processo administrativo, improbidade e o art. 37 ligam com a ANPD e o Cofen. Um capítulo concluído conta em todos os editais que o cobram.
+- **Disciplinas novas, só do CONFEF:** Legislação do Sistema CONFEF/CREFs (Lei 9.696/1998 e Regimento Interno), Indicadores e informações gerenciais, Pesquisa e avaliação de projetos, e Estruturação e financiamento de projetos. Ainda sem apostila.
+- **Fila:** até a prova do Cofen, nada muda na frente; o que é só do CONFEF vem depois do resto do Cofen e antes da ANPD pura. Depois da prova do Cofen, o CONFEF puxa a fila.
+- **Testes pulados nesta versão:** os testes do Kit (a pasta `comum/` não mudou) e o leitor de PDF (nada mudou nele).
+
 ## 1.18.2 · 2026-12-01
 
 Revisão de uso, tela a tela, no celular. O que estava mal encaixado foi corrigido na causa:

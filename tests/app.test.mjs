@@ -21,7 +21,7 @@ const pronto = p => p.waitForFunction(() => typeof apPronta === 'function' && ap
 const fecharFesta = async p => { await p.locator('#festa-ok').click(); await p.locator('.festa').waitFor({ state: 'detached' }); };
 const fecharMedalhas = async p => { for (let i = 0; i < 4; i++) { const b = p.locator('#mn-ok'); if (await b.count()) { await b.click(); await p.waitForTimeout(700); } else await p.waitForTimeout(300); } };
 
-test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com os dois editais de fábrica', async () => {
+test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com os três editais de fábrica', async () => {
   for (const [viewport, nome] of TELAS) {
     const a = await abrir({ viewport });
     await a.page.locator('#view .hoje-folha').waitFor(); await pronto(a.page);
@@ -42,7 +42,7 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com o
   }
   const a = await abrir();
   const d = await a.page.evaluate(() => ({ c: DB.concursos.map(c => [c.id, c.situacao, c.previsto, c.disc.length, c.banca]), m: DB.materias.length, t: DB.topicos.length, v: DB.v, dias: cfg().dias, bib: BIBLIOTECA.map(e => e.id), robos: document.querySelector('meta[name="robots"]').content }));
-  assert.deepEqual(d, { c: [['anpd-2027', 'ativo', true, 12, 'Cebraspe'], ['cofen-2027', 'ativo', false, 13, 'Instituto Quadrix']], m: 20, t: 201, v: 4, dias: [1, 2, 3, 4, 5], bib: ['anpd-2027', 'cofen-2027'], robos: 'noindex, nofollow' });
+  assert.deepEqual(d, { c: [['anpd-2027', 'ativo', true, 12, 'Cebraspe'], ['cofen-2027', 'ativo', false, 13, 'Instituto Quadrix'], ['confef-2027', 'ativo', false, 13, 'Instituto Quadrix']], m: 24, t: 226, v: 4, dias: [1, 2, 3, 4, 5], bib: ['anpd-2027', 'cofen-2027', 'confef-2027'], robos: 'noindex, nofollow' });
   // a barra de baixo, a tela Mais e o que saiu de vez
   const f = await a.page.evaluate(() => { irPara('mais'); return { mais: [...document.querySelectorAll('#view .kf-mais-lin')].map(b => b.dataset.kfIr || b.dataset.kf), nav: [...document.querySelectorAll('#tabs .kf-nav-it')].map(b => b.dataset.kfIr),
     fora: ['abrirEstudar', 'focoAbrir', 'treinoAbrir', 'planoDoDia', 'missoes', 'registrarSessao', 'agendarRevisoes', 'viewInstrutor', 'lancarEstudo'].filter(n => typeof window[n] !== 'undefined'), relogio: !!document.querySelector('#sessao') }; });
@@ -63,10 +63,10 @@ test('Hoje limpo: sequência, semana, uma leitura e um botão; sem relógio, por
   await a.fechar();
   // uma data só aparece em Hoje quando está perto e pede ação: o fim da inscrição do Cofen (11/01/2027)
   const b = await abrir({ hoje: '2027-01-08' }); await b.page.locator('#view .hoje-folha').waitFor();
-  assert.match(await b.page.locator('#view .kf-faixa').first().innerText(), /Em 3 dias: Cofen: último dia de inscrição \(11 de jan de 2027\)\. Há mais 1 data perto\./); assert.equal(await b.page.locator('#view .kf-faixa').count(), 1, 'só a data mais próxima vai para a tela Hoje');
+  assert.match(await b.page.locator('#view .kf-faixa').first().innerText(), /Em 3 dias: Cofen: último dia de inscrição \(11 de jan de 2027\)\. Há mais 3 datas perto\./); assert.equal(await b.page.locator('#view .kf-faixa').count(), 1, 'só a data mais próxima vai para a tela Hoje');
   await b.page.locator('#view .kf-faixa [data-act="ver-edital"]').first().click(); assert.equal(await b.page.evaluate(() => tab + ':' + editalConc), 'edital:cofen-2027');
   // a prova estimada de edital que ainda não saiu não vira alerta; a do Cofen, na semana da prova, sim
-  assert.deepEqual(await b.page.evaluate(() => datasPerto(200).filter(d => d.tipo === 'prova').map(d => d.c)), ['cofen-2027']);
+  assert.deepEqual(await b.page.evaluate(() => datasPerto(200).filter(d => d.tipo === 'prova').map(d => d.c)), ['cofen-2027', 'confef-2027']);
   await b.fechar();
 });
 
@@ -112,6 +112,46 @@ test('fila até a prova do Cofen: o que serve aos dois, depois o resto do Cofen,
   const b = await abrir({ hoje: '2027-03-01' }); await b.page.locator('#view .hoje-folha').waitFor();
   assert.ok(await b.page.evaluate(() => ordemDoAssunto(topico('anpd-reg-01')) < ordemDoAssunto(topico('cofen-ct-01'))));
   await b.fechar();
+});
+
+test('edital do CONFEF: Analista de Projetos, blocos que somam, assuntos ligados aos do Cofen e da ANPD, datas e lugar na fila', async () => {
+  const a = await abrir(), p = a.page; await p.locator('#view .hoje-folha').waitFor(); await pronto(p);
+  const r = await p.evaluate(() => { const [an, co, cf] = DB.concursos, ids = c => new Set(c.disc.flatMap(d => d.topicos)), A = ids(an), C = ids(co), F = ids(cf);
+    return { id: cf.id, cargo: cf.cargo, prova: cf.dataProva, blocos: cf.prova.grupos.map(g => [g.q, cf.disc.filter(d => d.grupo === g.id).reduce((x, d) => x + d.q, 0)]),
+      comCofen: [...F].filter(x => C.has(x)).length, comAnpd: [...F].filter(x => A.has(x)).length, n: F.size, soConfef: [...F].filter(x => !A.has(x) && !C.has(x)).length,
+      ligados: ['cofen-lp-01', 'cofen-rlm-01', 'cofen-info-01', 'cofen-da-02', 'cofen-etica-01', 'cofen-proj-01', 'cofen-adm-01', 'anpd-lgpd-02', 'anpd-dc-06'].filter(x => !F.has(x)),
+      datas: cf.datas.filter(d => d.acao).map(d => d.ini), cb: cobertura(cf) }; });
+  assert.deepEqual(r.blocos, [[40, 40], [30, 30], [50, 50]]);
+  assert.deepEqual([r.id, r.cargo, r.prova], ['confef-2027', 'Analista de Projetos (código 406)', '2027-03-07']);
+  assert.deepEqual(r.ligados, [], 'o que o Cofen e a ANPD já cobram é o mesmo assunto');
+  assert.deepEqual([r.n, r.comCofen, r.comAnpd, r.soConfef], [85, 60, 21, 25]); assert.deepEqual(r.cb, { n: 85, feitos: 0, pct: 0 });
+  assert.deepEqual(r.datas, ['2027-01-11', '2027-01-12', '2027-03-07']);
+  // um capítulo de assunto em comum conta nos três editais
+  await p.evaluate(() => { concluirCapitulo('anpd-lgpd-02'); salvar(); editalConc = 'confef-2027'; irPara('edital'); });
+  await p.locator('#view .capa-t', { hasText: 'Analista de Projetos' }).waitFor();
+  const t = await p.locator('#view').innerText();
+  assert.match(t, /1%\s+do edital coberto\s+1 de 85 assuntos concluídos/); assert.match(t, /Prova\s+7 de mar de 2027[\s\S]*Banca\s+Instituto Quadrix/);
+  assert.match(t, /11 de jan de 2027\s+CONFEF: último dia de inscrição[\s\S]*7 de mar de 2027\s+CONFEF: provas objetiva e discursiva \(de manhã\)/);
+  // fila até a prova do Cofen: contratos e o resto do Cofen, depois o que é só do CONFEF, e a ANPD pura por último
+  const o = ids => p.evaluate(ids => ids.map(id => ordemDoAssunto(topico(id))), ids);
+  const [lp, ct, proj, ind, reg] = await o(['anpd-lp-01', 'cofen-ct-01', 'cofen-proj-01', 'confef-ind-01', 'anpd-reg-01']);
+  assert.ok(lp < ct && ct < proj && proj < ind && ind < reg, 'comuns, Cofen (com o que o CONFEF também cobra), só CONFEF, só ANPD');
+  assert.deepEqual(a.erros, []);
+  await a.fechar();
+  // depois da prova do Cofen, o CONFEF puxa a fila: o que ele cobra vem antes da ANPD pura
+  const b = await abrir({ hoje: '2027-03-01' }); await b.page.locator('#view .hoje-folha').waitFor();
+  const [lp2, ind2, reg2, ct2] = await b.page.evaluate(ids => ids.map(id => ordemDoAssunto(topico(id))), ['anpd-lp-01', 'confef-ind-01', 'anpd-reg-01', 'cofen-ct-01']);
+  assert.ok(lp2 < ind2 && ind2 < reg2 && reg2 < ct2);
+  assert.deepEqual(await b.page.evaluate(() => datasPerto(200).filter(d => d.tipo === 'prova').map(d => d.c)), ['confef-2027']);
+  await b.fechar();
+  // quem já usava o app recebe o CONFEF ao abrir, sem perder o que estudou
+  const c = await abrir(), q = c.page; await q.locator('#view .hoje-folha').waitFor();
+  await q.evaluate(() => { const novos = new Set(['confef-leg', 'confef-ind', 'confef-pesq', 'confef-fin']); concluirCapitulo('anpd-lgpd-02');
+    const db = JSON.parse(JSON.stringify(DB)); db.concursos = db.concursos.filter(x => x.id !== 'confef-2027'); db.materias = db.materias.filter(m => !novos.has(m.id));
+    db.topicos = db.topicos.filter(t => !novos.has(t.m) && !t.id.startsWith('confef-')); localStorage.setItem('estudofacil.db', JSON.stringify(db)); });
+  await q.reload(); await q.locator('#view .hoje-folha').waitFor();
+  assert.deepEqual(await q.evaluate(() => [DB.concursos.map(x => x.id).join(), DB.materias.length, DB.topicos.length, !!topico('anpd-lgpd-02').teoria, cobertura(DB.concursos[2]).feitos]), ['anpd-2027,cofen-2027,confef-2027', 24, 226, true, 1]);
+  await c.fechar();
 });
 
 test('apostila da LGPD: 19 capítulos, cartões em todos, cada um dentro do trecho que responde', async () => {
@@ -382,7 +422,7 @@ test('Ajustes: as oito guias comuns e as duas do app; dias de estudo e nome (com
   // apagar tudo: o app volta ao começo, com os editais de fábrica
   await p.evaluate(() => { concluirCapitulo('anpd-lgpd-01'); salvar({ quieto: true }); jogoConferir({ silencioso: true }); KitFacil.ajustes.ir('privacidade'); }); await p.locator('#aj-apagar').waitFor();
   await p.click('#aj-apagar'); await p.locator('.kf-dlg [data-kf-ok]').click();
-  assert.ok(await esperar(() => p.evaluate(() => DB.concursos.length === 2 && DB.topicos.length === 201 && !DB.topicos.some(t => t.teoria) && !DB.dias.length && !DB.marcos.some(m => m.id.startsWith('m:')) && cfg().nome === '')), 'apagar tudo');
+  assert.ok(await esperar(() => p.evaluate(() => DB.concursos.length === 3 && DB.topicos.length === 226 && !DB.topicos.some(t => t.teoria) && !DB.dias.length && !DB.marcos.some(m => m.id.startsWith('m:')) && cfg().nome === '')), 'apagar tudo');
   assert.deepEqual(a.erros, []);
   await a.fechar();
 });
@@ -409,7 +449,7 @@ test('quem vem da 1.13 (formato 3) chega ao desenho novo com nome, capítulos, d
   const b = await abrir(), p = b.page; await p.locator('#view .hoje-folha').waitFor();
   await p.evaluate(v3 => { localStorage.clear(); localStorage.setItem('estudofacil.db', JSON.stringify(v3)); }, v3); await p.reload(); await p.locator('#view .hoje-folha').waitFor(); await pronto(p);
   const r = await p.evaluate(() => ({ v: DB.v, nome: cfg().nome, dias: cfg().dias, feitos: DB.topicos.filter(t => t.teoria).map(t => t.id), dd: DB.dias, red: DB.redacoes.map(x => x.id), marcos: DB.marcos.filter(m => m.id.startsWith('m:') && m.id === 'm:primeira').length, colls: Object.keys(DB).sort(), antigo: JSON.parse(localStorage.getItem('estudofacil.db_v3')).sessoes.length, seq: sequencia().n, conc: DB.concursos.map(c => c.disc.length) }));
-  assert.deepEqual(r, { v: 4, nome: 'Bruno', dias: [1, 2, 3, 4, 5], feitos: ['anpd-lgpd-01'], dd: [{ id: '2026-11-19', cap: 0, car: 0, lei: 0, vale: true }, { id: '2026-11-20', cap: 0, car: 0, lei: 0, vale: true }], red: ['i-incidente'], marcos: 0, colls: ['cartoes', 'cfg', 'concursos', 'dias', 'marcos', 'materias', 'redacoes', 'topicos', 'v'], antigo: 1, seq: 2, conc: [12, 13] });
+  assert.deepEqual(r, { v: 4, nome: 'Bruno', dias: [1, 2, 3, 4, 5], feitos: ['anpd-lgpd-01'], dd: [{ id: '2026-11-19', cap: 0, car: 0, lei: 0, vale: true }, { id: '2026-11-20', cap: 0, car: 0, lei: 0, vale: true }], red: ['i-incidente'], marcos: 0, colls: ['cartoes', 'cfg', 'concursos', 'dias', 'marcos', 'materias', 'redacoes', 'topicos', 'v'], antigo: 1, seq: 2, conc: [12, 13, 13] });
   // o capítulo que já estava concluído recebe os cartões quando a apostila chega
   assert.ok(await esperar(() => p.evaluate(() => DB.cartoes.length === 6 && DB.cartoes.every(c => c.t === 'anpd-lgpd-01' && c.due === '2026-11-24'))), 'os cartões do capítulo já concluído');
   assert.deepEqual(await p.evaluate(() => Object.keys(localStorage).filter(k => !k.startsWith('estudofacil.') && !k.startsWith('kitfacil.'))), [], 'restaurar padrões usa o prefixo do app');
@@ -444,7 +484,7 @@ test('sincronização: o outro aparelho recebe capítulos, cartões, dias e meda
   const arq = gh.arquivo('estudo-facil.json'); assert.ok(arq && !/anpd-lgpd/.test(arq.conteudo), 'o gist deveria estar criptografado');
   await ligar(B.page);
   assert.ok(await esperar(() => B.page.evaluate(() => cfg().nome === 'Bruno' && !!topico('anpd-lgpd-01').teoria && !!topico('anpd-lgpd-01').lei && DB.cartoes.length === 6 && DB.cartoes.find(c => c.id === 'anpd-lgpd-01#a').ok === 1 && DB.dias.length === 1 && DB.dias[0].vale && temMarco('m:cap1') && DB.redacoes.length === 1)), 'B não recebeu capítulo, cartões, dia, medalha e rascunho');
-  assert.equal(await B.page.evaluate(() => DB.concursos.length + ':' + DB.materias.length + ':' + DB.topicos.length), '2:20:201', 'nada duplicado ao juntar');
+  assert.equal(await B.page.evaluate(() => DB.concursos.length + ':' + DB.materias.length + ':' + DB.topicos.length), '3:24:226', 'nada duplicado ao juntar');
   // B apaga o rascunho; A recebe a exclusão
   await B.page.evaluate(() => { DB.redacoes = []; salvar(); return SY.agora({ quiet: true }); });
   assert.ok(await esperar(() => B.page.evaluate(async () => { await SY.agora({ quiet: true }); return !SY.estado.sujo; })), 'B não enviou a exclusão');
