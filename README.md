@@ -5,7 +5,7 @@ Estudo para os concursos da ANPD (Especialista em Regulação de Proteção de D
 capítulos**, diz qual é a próxima leitura, traz de volta o que foi lido em **cartões de conceito**, mostra a **lei seca**
 de cada capítulo e mantém o hábito com a sequência de dias. **As questões são resolvidas fora do app, no Tec Concursos.**
 
-Versão **1.18.1** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
+Versão **1.18.2** · Kit Fácil 0.9.1 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
 
 > **Fase de testes fechada (provisória).** Desde a 1.1.0 o app é de uso exclusivo do Bruno; desde a 1.13.0, voltado aos
 > concursos da ANPD e do Cofen. Na 1.15.0 ele foi refeito no desenho combinado em 26/11/2026 ("estudo no ônibus"). No
@@ -31,7 +31,7 @@ Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e
   com cada capítulo. Nascem quando o capítulo é concluído e voltam em 1, 3, 7, 15, 30 e 60 dias. Não são questões de
   banca. Cartão não lembrado: o app abre na hora **só o trecho** do capítulo que responde, e o cartão volta no dia
   seguinte. O capítulo inteiro só volta à fila quando **mais da metade** dos cartões dele está como "não lembrei"
-- **Sequência:** o dia vale com um capítulo concluído **ou** com a revisão (uma rodada de cartões até o fim). Sábado e
+- **Sequência:** o dia vale com um capítulo concluído **ou** com 5 cartões respondidos em Relembrar (ou todos os do dia, se forem menos). Sábado e
   domingo são livres: não quebram a sequência e, com estudo, somam. A cada 7 dias seguidos entra uma folga (até 2)
 - **Fila de leitura até 28/02/2027:** primeiro o que serve aos dois concursos (Português, Direito Administrativo,
   Constitucional e LGPD); depois contratos e o resto do Cofen; o que é só da ANPD, depois da prova do Cofen. Só entra na

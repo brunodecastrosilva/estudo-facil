@@ -57,8 +57,8 @@ const viewDiscursivas = {
       return `<li><button type="button" class="lin" data-act="abrir-red" data-id="${d.id}"><span class="lin-ic">${I.lapis}</span><span class="lin-tx"><b>${esc(d.tema)}</b><small>${d.oficial ? `${esc(d.org)} ${d.ano} · ` : ''}${esc(d.tipo)} · até ${d.linhas} linhas</small><small>${r && r.env ? 'Enviada ao instrutor' : L && L.palavras ? `Rascunho com cerca de ${plural(L.linhas, 'linha', 'linhas')}` : 'Ainda não escrita'}</small></span>${I.seta}</button></li>`; };
     return `${voltaMais()}${cab('Discursiva', 'Escreva, compare com o que a banca espera e mande para o instrutor corrigir.')}
       <section aria-labelledby="ds-of"><div class="sec-cab"><h2 class="sec-t" id="ds-of">Temas que o Cebraspe cobrou</h2></div><ul class="card lista">${DISCURSIVAS.filter(d => d.oficial).map(lin).join('')}</ul></section>
-      <section aria-labelledby="ds-in"><div class="sec-cab"><h2 class="sec-t" id="ds-in">Temas do instrutor para a ANPD</h2></div><ul class="card lista">${DISCURSIVAS.filter(d => !d.oficial).map(lin).join('')}</ul>
-        <p class="apoio">Inéditos, no formato da banca: situação, tópicos com pontuação e limite de linhas.</p></section>`;
+      <section aria-labelledby="ds-in"><div class="sec-cab"><h2 class="sec-t" id="ds-in">Temas do instrutor para a ANPD</h2></div>
+        <p class="apoio">Inéditos, no formato da banca: situação, tópicos com pontuação e limite de linhas.</p><ul class="card lista">${DISCURSIVAS.filter(d => !d.oficial).map(lin).join('')}</ul></section>`;
   },
 };
 const viewDiscursiva = {

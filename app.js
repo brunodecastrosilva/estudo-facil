@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.18.1';
+const VERSAO = '1.18.2';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -37,37 +37,19 @@ const svgI = (d, cls = '') => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hi
 const I = {
   hoje: svgI('<path d="M4 11.5 12 5l8 6.500V19a1 1 0 0 1-1 1h-4.500v-5.500h-5V20H5a1 1 0 0 1-1-1z"/>'),
   plano: svgI('<path d="M7 3.500h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="M9 8.500h6M9 12.500h6M9 16.500h3"/>'),
-  evolucao: svgI('<path d="M4 19.500h16"/><path d="m5 15 4.500-4.500 3.500 3 6-7"/><path d="M15 6.500h4v4"/>'),
   play: svgI('<path d="M8.500 5.500v13l10-6.500z"/>'),
-  pausa: svgI('<path d="M9 5.500v13M15 5.500v13"/>'),
-  mais: svgI('<path d="M12 5v14M5 12h14"/>'),
   seta: svgI('<path d="m9.500 6 6 6-6 6"/>', 'seta'),
   volta: svgI('<path d="m14.500 6-6 6 6 6"/>'),
   check: svgI('<path d="m5 12.500 4.500 4.500L19 7.500"/>'),
   x: svgI('<path d="M6 6l12 12M18 6 6 18"/>'),
-  relogio: svgI('<circle cx="12" cy="12.500" r="8"/><path d="M12 8v4.500l3 2"/>'),
-  alvo: svgI('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>'),
-  revisar: svgI('<path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500"/><path d="M19.500 4.500v4h-4"/>'),
   questoes: svgI('<path d="M9.500 9.300a2.700 2.700 0 1 1 3.800 2.500c-.8.4-1.300 1-1.300 1.900"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/>'),
   livro: svgI('<path d="M5 5.500c2.300-.8 4.700-.6 7 .6 2.300-1.200 4.700-1.400 7-.6v12.500c-2.300-.8-4.700-.6-7 .6-2.300-1.200-4.700-1.400-7-.6zM12 6.100v12.500"/>'),
   lei: svgI('<path d="M12 4v16M7 20h10M5.500 7.500h13"/><path d="m5.500 7.500-2.500 6a3 3 0 0 0 5 0zM18.500 7.500l-2.500 6a3 3 0 0 0 5 0z"/>'),
   agenda: svgI('<rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M8 3.500v4M16 3.500v4M4 10.500h16"/>'),
   medalha: svgI('<circle cx="12" cy="14.500" r="5.500"/><path d="M8.500 3.500 12 9l3.500-5.500M9.200 10 6.500 3.500M14.800 10l2.700-6.500"/>'),
-  chama: svgI('<path d="M12 21a6.500 6.500 0 0 1-6.500-6.500c0-3 1.800-4.600 3-6.500.4 1.600 1.300 2.500 2.300 2.900C10.600 7.500 12 5 14 3c.3 2.600 1.600 4.200 2.800 5.800 1 1.400 1.700 3 1.700 5.700A6.500 6.500 0 0 1 12 21z"/>'),
-  concurso: svgI('<path d="M4 20h16M6 20V9M10 20V9M14 20V9M18 20V9M3.500 9 12 4l8.500 5z"/>'),
-  disciplinas: svgI('<path d="M5 6.500h14M5 12h14M5 17.500h9"/>'),
-  simulado: svgI('<path d="M7 3.500h10a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2z"/><path d="m9 9 1.300 1.300L13 7.700M9 15l1.300 1.300 2.700-2.600M15 9.500h.01M15 15.500h.01"/>'),
-  lixo: svgI('<path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12a1 1 0 0 0 1 1h6.400a1 1 0 0 0 1-1L17 7M10 11v5M14 11v5"/>'),
   lapis: svgI('<path d="m5 19 1-4L16.500 4.500a2 2 0 0 1 3 3L9 18z"/><path d="m14.500 6.500 3 3"/>'),
-  sobe: svgI('<path d="m6 14.500 6-6 6 6"/>'),
-  desce: svgI('<path d="m6 9.500 6 6 6-6"/>'),
-  ajustes: svgI('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
-  estrela: svgI('<path d="m12 3.500 2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/>'),
   escudo: svgI('<path d="M12 3.500 5 6v5.500c0 4.300 2.900 7.300 7 9 4.100-1.700 7-4.700 7-9V6z"/>'),
-  raio: svgI('<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>'),
   fora: svgI('<path d="M14 5h5v5M19 5l-8 8M11 6H6.500a1.500 1.500 0 0 0-1.500 1.500v10A1.500 1.500 0 0 0 6.500 19h10a1.500 1.500 0 0 0 1.500-1.500V13"/>'),
-  marca: svgI('<path d="m14.500 4.500 5 5L11 18H6v-5z"/><path d="M4 21h9"/>'),
-  balao: svgI('<path d="M5 6.500A1.500 1.500 0 0 1 6.500 5h11A1.500 1.500 0 0 1 19 6.500v8a1.500 1.500 0 0 1-1.500 1.500H11l-4 3.500V16h-.500A1.500 1.500 0 0 1 5 14.500z"/><path d="M9 9.500h6M9 12.500h4"/>'),
   cartas: svgI('<path d="M6.500 6.500h8A1.500 1.500 0 0 1 16 8v10a1.500 1.500 0 0 1-1.500 1.500h-8A1.500 1.500 0 0 1 5 18V8a1.500 1.500 0 0 1 1.500-1.500z"/><path d="M8.500 4h9A1.500 1.500 0 0 1 19 5.500V16"/>'),
 };
 /* ---------- armazenamento ---------- */
@@ -338,7 +320,10 @@ function agendarPintura() { if (pintarPendente) return; pintarPendente = true; r
 window.addEventListener('storage', e => { if (e.key === KEY + 'db') { const b = arrumarBanco(LS.get('db', null)); if (b) { DB = b; fotografar(); VER++; agendarPintura(); } } });
 
 /* ---------- Kit Fácil: avaliação, sobre, cópia de segurança, tema e sincronização ---------- */
-const NOVIDADES = [{ versao: '1.18.1', itens: [
+const NOVIDADES = [{ versao: '1.18.2', itens: [
+  'Hoje: a semana vai de segunda a domingo, e a linha dos cartões se chama Cartões de hoje.',
+  'Leitura: o tamanho da letra ficou na linha da volta, e a barrinha de progresso virou um traço no alto. O texto começa logo abaixo do título.',
+] }, { versao: '1.18.1', itens: [
   'Em Hoje, o atalho da lei seca agora se chama "Lei seca do capítulo".',
 ] }, { versao: '1.18.0', itens: [
   'Apostila nova: Direito Constitucional, com 14 capítulos, 83 cartões e 75 exercícios. Serve à ANPD e ao Cofen.',

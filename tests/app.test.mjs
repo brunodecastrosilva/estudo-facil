@@ -54,7 +54,7 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com o
 test('Hoje limpo: sequência, semana, uma leitura e um botão; sem relógio, porcentagem ou contagem regressiva', async () => {
   const a = await abrir(), p = a.page; await p.locator('#view .hoje-folha').waitFor(); await pronto(p); await p.evaluate(() => render());
   const t = await p.locator('#view').innerText();
-  assert.match(t, /0 dias seguidos/); assert.match(t, /Um capítulo concluído ou a revisão fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
+  assert.match(t, /0 dias seguidos/); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
   assert.doesNotMatch(t, /%|Faltam \d+ dias|\d\d:\d\d|pontos|Nível/, 'a tela Hoje não mostra relógio, porcentagem, contagem regressiva nem pontos');
   assert.equal(await p.locator('#view .kf-btn').count(), 1, 'um botão só'); assert.equal((await p.locator('#hoje-estudar').innerText()).trim(), 'Ler agora');
   assert.equal(await p.locator('#view .semana .dia').count(), 7); assert.equal(await p.locator('#hoje-relembrar').count(), 0, 'sem cartões, sem linha de Relembrar');
@@ -81,7 +81,7 @@ test('editais: os blocos somam, os assuntos em comum são os mesmos e o painel t
   // um capítulo de assunto em comum conta nos dois editais
   await p.evaluate(() => { concluirCapitulo('anpd-lgpd-01'); salvar(); jogoConferir({ silencioso: true }); irPara('edital'); });
   const an = await p.locator('#view').innerText();
-  assert.match(an, /Especialista em Regulação de Proteção de Dados\s+1%\s+do edital coberto\s+1 de 119 assuntos concluídos/); assert.match(an, /Prova\s+18 de abr de 2027 \(estimada\)[\s\S]*Contagem\s+Faltam 146 dias \(estimativa\)[\s\S]*Banca\s+Cebraspe/); assert.match(an, /Edital ainda não publicado/);
+  assert.match(an, /Especialista em Regulação de Proteção de Dados\s+1%\s+do edital coberto\s+1 de 119 assuntos concluídos/); assert.match(an, /Prova\s+18 de abr de 2027 \(estimada\)[\s\S]*Contagem\s+Faltam 146 dias[\s\S]*Banca\s+Cebraspe/); assert.match(an, /Edital ainda não publicado/);
   await p.click('#ed-conc [data-v="cofen-2027"]'); await p.locator('#view .capa-t', { hasText: 'Analista Técnico' }).waitFor();
   const co = await p.locator('#view').innerText();
   assert.match(co, /1%\s+do edital coberto\s+1 de 128 assuntos concluídos/); assert.match(co, /Prova\s+28 de fev de 2027[\s\S]*Contagem\s+Faltam 97 dias\s+Banca\s+Instituto Quadrix/);
@@ -222,7 +222,7 @@ test('Relembrar: lembrou sobe de caixa; não lembrou abre só o trecho e volta a
   await nav(p, 'relembrar'); assert.match(await p.locator('#view').innerText(), /Os cartões nascem dos capítulos/);
   // ontem ele leu o capítulo 10; hoje os 6 cartões voltam
   await p.evaluate(() => { concluirCapitulo('anpd-lgpd-10'); DB.dias = []; for (const c of DB.cartoes) c.due = hojeISO(); salvar(); irPara('hoje'); });
-  assert.match(await p.locator('#hoje-relembrar').innerText(), /Relembrar\s+6 cartões para hoje/); assert.match(await p.locator('#kf-nav-relembrar').innerText(), /6\s*, 6 cartões para hoje/);
+  assert.match(await p.locator('#hoje-relembrar').innerText(), /Cartões de hoje\s+6 cartões para revisar/); assert.match(await p.locator('#kf-nav-relembrar').innerText(), /6\s*, 6 cartões para hoje/);
   await p.click('#hoje-relembrar'); await p.locator('#rel-ver').waitFor();
   assert.match(await p.locator('#view').innerText(), /Cartão 1 de 6[\s\S]*LGPD \(Lei 13\.709\/2018\) · Os direitos do titular \(arts\. 17 a 22\)\s+Quando e como o titular exerce os direitos do art\. 18\?/);
   assert.equal(await p.locator('#view .rel-v').count(), 0, 'a resposta só aparece depois do toque');
@@ -497,7 +497,7 @@ test('apostila de Direito Administrativo: 16 capítulos (12 da ANPD e 4 só do C
   await p.evaluate(() => capituloAbrir('cofen-da-02')); await p.locator('#view .tela-t', { hasText: 'Conselhos de fiscalização profissional' }).waitFor();
   assert.equal(await p.locator('#view .ap-folha .ap-lista li').first().evaluate(e => getComputedStyle(e).display + ':' + getComputedStyle(e.parentElement).listStyleType), 'list-item:disc', 'as listas têm marcador');
   assert.equal(await p.locator('#ap-prog').getAttribute('role'), 'progressbar');
-  await p.locator('#ap-letra button', { hasText: 'Grande' }).click(); assert.equal(await p.locator('#view .ap-folha').getAttribute('data-letra'), 'g');
+  await p.locator('#ap-letra button[data-v="g"]').click(); assert.equal(await p.locator('#view .ap-folha').getAttribute('data-letra'), 'g');
   const px = await p.locator('#view .ap-folha p').first().evaluate(e => parseFloat(getComputedStyle(e).fontSize)); assert.ok(px > 18 && px < 19, 'letra grande: ' + px);
   await p.evaluate(() => { scrollTo(0, document.documentElement.scrollHeight); }); assert.ok(await esperar(() => p.evaluate(() => +document.querySelector('#ap-prog').getAttribute('aria-valuenow') > 60)), 'a barrinha anda com a leitura');
   await p.click('#cap-entendi'); assert.ok(await esperar(() => p.evaluate(() => !!topico('cofen-da-02').teoria && DB.cartoes.filter(c => c.id.startsWith('cofen-da-02#')).length === 5)));
@@ -509,7 +509,7 @@ test('Relembrar: 5 cartões respondidos já fazem o dia valer; a tela diz quanto
   const a = await abrir({ hoje: '2026-11-25' }), p = a.page; await p.locator('#view .hoje-folha').waitFor(); await pronto(p);
   await p.evaluate(() => { for (const id of APOSTILAS[0].ids.slice(0, 3)) { const t = topico(id); t.teoria = 1000; t.lido = 1000; cartoesAtivar(id); } for (const c of DB.cartoes) c.due = '2026-11-25'; salvar(); irPara('hoje'); render(); });
   const n = await p.evaluate(() => DB.cartoes.length); assert.ok(n > 15, 'cartões: ' + n);
-  assert.match(await p.locator('#hoje-relembrar').innerText(), new RegExp(`Comece por Relembrar[\\s\\S]*${n} cartões[\\s\\S]*5 cartões respondidos já fazem o dia valer`));
+  assert.match(await p.locator('#hoje-relembrar').innerText(), new RegExp(`Cartões de hoje[\\s\\S]*${n} cartões para revisar[\\s\\S]*5 já fazem o dia valer`));
   assert.ok(await p.evaluate(() => { const r = document.querySelector('#hoje-relembrar'), s = document.querySelector('#view .sugestao'); return !!(r.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING); }), 'Relembrar vem antes da leitura');
   await p.click('#hoje-relembrar'); await p.locator('#rel-ver').waitFor();
   assert.match(await p.locator('#view').innerText(), new RegExp(`Cartão 1 de 15 nesta rodada · mais ${n - 15} na próxima`));

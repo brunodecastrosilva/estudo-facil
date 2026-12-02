@@ -3,6 +3,21 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.18.2 · 2026-12-01
+
+Revisão de uso, tela a tela, no celular. O que estava mal encaixado foi corrigido na causa:
+
+- **Hoje:** a semana vai de segunda a domingo, como o "Esta semana" logo abaixo e o Resumo semanal (antes começava no domingo e contava a partir de segunda). O fim de semana livre fica junto, no fim.
+- **Hoje:** a linha dos cartões não diz mais "Comece por Relembrar" ao lado de um botão "Ler agora": chama-se "Cartões de hoje". O texto da sequência diz a regra de verdade: um capítulo ou 5 cartões fazem o dia valer (antes, "a revisão").
+- **Leitura:** o tamanho da letra virou três "A" na linha da volta, e a barrinha de progresso virou um traço na borda da barra de cima. Antes os dois tomavam a primeira tela de cada capítulo; agora o texto começa logo abaixo do título.
+- **Fundo:** saiu a pauta de caderno do fundo da tela, que aparecia só em pedaços nas margens, desalinhada do texto. O caderno continua na folha com a linha da margem.
+- **Edital:** o botão "Marcar como resolvido" não fica mais colado no meio da frase; saíram as bolinhas coloridas das disciplinas, que não queriam dizer nada; a contagem não repete "estimativa" (a data da prova já diz).
+- **Apostilas:** cada apostila mostra só o progresso, com a barrinha (antes repetia o número de capítulos duas vezes); a fila de disciplinas sem apostila é numerada, porque é uma ordem.
+- **Fim do capítulo:** o atalho do Tec diz o que faz: abre o site, e o assunto se procura lá (antes prometia "questões deste assunto").
+- **Discursiva:** a explicação dos temas do instrutor fica antes da lista, não depois.
+
+Também: a resposta dos exercícios usava cores de um nome que não existe no app (ficava com a cor do texto); saíram 18 ícones que sobraram de telas removidas.
+
 ## 1.18.1 · 2026-11-27
 
 - Em Hoje, o atalho da lei seca se chama "Lei seca do capítulo" (antes, "Lei seca, se quiser"): o texto diz o que vai ali, sem sugerir que é para deixar de lado.

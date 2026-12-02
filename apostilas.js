@@ -111,7 +111,9 @@ function proximaApostila() {
 /* ---------- conforto de leitura: o tamanho da letra (só neste aparelho) e a barrinha de progresso ---------- */
 const LETRAS = [['m', 'Normal'], ['g', 'Grande'], ['x', 'Maior']];
 const letra = () => { const v = LS.get('letra', 'm'); return LETRAS.some(l => l[0] === v) ? v : 'm'; };
-const letraHTML = () => `<div class="ap-letra"><span class="rotulo-mini" id="ap-letra-r">Tamanho da letra</span>${segHTML('ap-letra', LETRAS, letra(), 'Tamanho da letra')}</div>`;
+// três "A" de tamanhos crescentes, ao lado da volta: a escolha é feita uma vez e não toma a primeira tela da leitura
+const letraHTML = () => `<div class="kf-seg ap-letra" id="ap-letra" role="group" aria-label="Tamanho da letra">${LETRAS.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${v === letra()}" aria-label="Letra ${n.toLowerCase()}" title="Letra ${n.toLowerCase()}">A</button>`).join('')}</div>`;
+const capTopo = volta => `<div class="cap-topo">${volta}${letraHTML()}</div>`;
 const ligarLetra = v => ligarSeg($('#ap-letra', v), x => { LS.set('letra', x); $$('.ap-folha, .lei-folha', v).forEach(f => { f.dataset.letra = x; }); });
 const progHTML = () => `<div class="ap-prog" id="ap-prog" role="progressbar" aria-label="Quanto você já leu desta tela" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>`;
 function progAtualizar() {
@@ -131,10 +133,10 @@ const viewApostilas = {
     const semAp = DB.materias.filter(m => !com.has(m.id) && ativos.has(m.id) && topicosDe(m.id).length).map(m => [ordemDoAssunto(topicosDe(m.id)[0]), m]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
     return `${cab('Apostilas', 'Teoria para quem nunca viu o assunto, escrita do jeito que a banca cobra.')}
       <ul class="card lista">${APOSTILAS.filter(a => materia(a.m)).map(a => { const T = a.ids.map(topico).filter(Boolean), n = T.filter(t => t.teoria).length;
-        return `<li><button type="button" class="lin" data-act="abrir-apostila" data-id="${esc(a.m)}"><span class="lin-ic">${I.livro}</span><span class="lin-tx"><b>${esc(a.titulo)}</b><small>${esc(a.sub)}</small><small>${n} de ${plural(T.length, 'capítulo concluído', 'capítulos concluídos')}</small></span>${I.seta}</button></li>`; }).join('')}</ul>
+        return `<li><button type="button" class="lin" data-act="abrir-apostila" data-id="${esc(a.m)}"><span class="lin-ic">${I.livro}</span><span class="lin-tx"><b>${esc(a.titulo)}</b><small>${n} de ${plural(T.length, 'capítulo concluído', 'capítulos concluídos')}</small>${barraHTML(pct(n, T.length), `${n} de ${T.length} capítulos concluídos`, 'grifada fina')}</span>${I.seta}</button></li>`; }).join('')}</ul>
       ${semAp.length ? `<section aria-labelledby="ap-fila"><div class="sec-cab"><h2 class="sub-t" id="ap-fila">Ainda sem apostila</h2><span class="apoio">${semAp.length}</span></div>
-        <ul class="card lista-simples ap-fila">${semAp.map(m => `<li>${esc(m.nome)}</li>`).join('')}</ul>
-        <p class="apoio">Chegam uma disciplina por vez, nesta ordem: primeiro o que serve aos dois concursos.</p></section>` : ''}`;
+        <p class="apoio">Chegam uma disciplina por vez, nesta ordem: primeiro o que serve aos dois concursos.</p>
+        <ol class="card ap-fila">${semAp.map(m => `<li>${esc(m.nome)}</li>`).join('')}</ol></section>` : ''}`;
   },
 };
 
@@ -166,9 +168,9 @@ const viewCapitulo = {
     const caps = tx.erro ? [] : tx.caps.filter(c => topico(c.t)), i = caps.findIndex(c => c.t === capId), c = caps[i];
     if (!c) { if (tx.erro) delete AP_TXT[a.m]; return `${volta}${cab(t.nome, esc(a.curto))}${KitFacil.ui.vazio({ titulo: 'Não deu para abrir o capítulo', texto: 'Confira a internet e tente de novo.' })}`; }
     const fim = capFim && capFim.t === capId ? capFim : null;
-    return `${volta}${cab(c.titulo, `Capítulo ${i + 1} de ${caps.length} · ${esc(a.curto)}`)}
+    return `${capTopo(volta)}${cab(c.titulo, `Capítulo ${i + 1} de ${caps.length} · ${esc(a.curto)}`)}
       ${t.volta ? KitFacil.ui.faixa({ tipo: 'info', html: 'Este capítulo voltou para a fila: mais da metade dos cartões dele não foi lembrada.' }) : ''}
-      ${letraHTML()}${progHTML()}
+      ${progHTML()}
       <article class="folha ap-folha" lang="pt-BR" data-letra="${letra()}">${apBlocos(c.b)}</article>
       <section class="card ap-fim" id="ap-fim" aria-labelledby="ap-fim-t">${fim ? capFimHTML(fim) : `
         <h2 class="sec-t" id="ap-fim-t">Chegou ao fim do capítulo</h2>
@@ -194,7 +196,7 @@ function capFimHTML(f) {
     <ul class="lista ap-depois">
       ${dose && !t.lei ? lin(`data-act="abrir-dose" data-id="${esc(f.t)}"`, I.lei, 'Ler a lei seca deste capítulo', esc(doseRotulo(dose))) : ''}
       ${px ? lin(`data-act="abrir-cap" data-id="${esc(px)}"`, I.livro, 'Próximo capítulo', esc(capTitulo(px))) : ''}
-      ${lin(`href="${TEC}" target="_blank" rel="noopener noreferrer"`, I.questoes, 'Abrir o Tec Concursos', 'Para resolver questões deste assunto<span class="kf-so-leitor"> (abre em outra aba)</span>', 'a')}
+      ${lin(`href="${TEC}" target="_blank" rel="noopener noreferrer"`, I.questoes, 'Abrir o Tec Concursos', 'Abre o site; procure as questões do assunto lá<span class="kf-so-leitor"> (abre em outra aba)</span>', 'a')}
     </ul>`;
 }
 function capConcluir(reler) {
@@ -218,14 +220,14 @@ const viewDose = {
     const d = doseDe(doseId), L = LEI.get(d.lei), tx = LEI_TXT[d.lei], t = topico(doseId);
     if (!tx) leiCarregar(d.lei).then(() => { if (tab === 'dose' && doseId === t.id) render(); });
     const volta = apostilaDoAssunto(doseId) ? `<button type="button" class="volta" data-act="abrir-cap" data-id="${esc(doseId)}">${I.volta}<span>Capítulo</span></button>` : voltaMais();
-    const topo = `${volta}${cab('Lei seca', `${esc(L.nome)} · ${esc(doseRotulo(d).replace(/^.* · /, ''))}`)}`;
+    const topo = `${capTopo(volta)}${cab('Lei seca', `${esc(L.nome)} · ${esc(doseRotulo(d).replace(/^.* · /, ''))}`)}`;
     if (!tx) return `${topo}<p class="apoio" role="status">Abrindo o texto…</p>`;
     const P = tx.erro ? [] : doseParagrafos(tx.p, d);
     if (!P.length) { if (tx.erro) delete LEI_TXT[d.lei]; return `${topo}${KitFacil.ui.vazio({ titulo: 'Não deu para abrir a lei', texto: 'Confira a internet e tente de novo.' })}`; }
     const semRev = LS.get('leiSemRev', 0), px = t.lei ? sugestao() : null;
     return `${topo}
       <p class="apoio">Só os artigos do capítulo <b>${esc(capTitulo(doseId))}</b>. É o texto do Planalto, sem alteração: as redações antigas aparecem como lá.</p>
-      ${letraHTML()}${progHTML()}
+      ${progHTML()}
       <article class="folha lei-folha${semRev ? ' sem-rev' : ''}" lang="pt-BR" data-letra="${letra()}">${P.map(([p, i]) => leiParagrafo(p, i)).join('')}</article>
       <section class="card ap-fim" aria-label="Fim da leitura">
         ${KitFacil.ui.fato({ marcado: !!t.lei, marcar: 'Marcar lei como lida', desmarcar: 'Desmarcar lei lida', attrs: `data-act="dose-lida" id="dose-lida"` })}

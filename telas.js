@@ -8,16 +8,16 @@
 const cab = (t, sub) => `<header class="tela-cab"><h1 class="tela-t">${esc(t)}</h1>${sub ? `<p class="tela-sub">${sub}</p>` : ''}</header>`;
 const voltaMais = () => `<button type="button" class="volta" data-kf-ir="mais">${I.volta}<span>Mais</span></button>`;
 const barraHTML = (p, rotulo, cls = '') => `<span class="barra ${cls}" role="img" aria-label="${esc(rotulo)}"><i style="width:${clamp(p, 0, 100)}%"></i></span>`;
-const pontoCor = m => `<span class="ponto-cor" style="background:${m && /^#[0-9a-f]{6}$/i.test(m.cor) ? m.cor : '#888888'}" aria-hidden="true"></span>`;
 const saudacao = () => { const h = new Date().getHours(), n = primeiroNome(cfg().nome); return (h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite') + (n ? ', ' + esc(n) : ''); };
 const segHTML = (id, ops, atual, rotulo) => `<div class="kf-seg" id="${id}" role="group" aria-label="${esc(rotulo)}">${ops.map(([v, n]) => `<button type="button" data-v="${esc(String(v))}" aria-pressed="${String(v) === String(atual)}">${esc(n)}</button>`).join('')}</div>`;
 const ligarSeg = (el, fn) => el && el.addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; $$('button', el).forEach(x => x.setAttribute('aria-pressed', x === b)); fn && fn(b.dataset.v); });
 
 /* ---------- Hoje ---------- */
 function tiraSemana() {
-  const h = hojeISO(), S = sequencia(), dom = maisDias(h, -deISO(h).getDay()), feitos = idx().dias, rotina = new Set(cfg().dias);
-  return `<ol class="semana" aria-label="Esta semana">${[0, 1, 2, 3, 4, 5, 6].map(i => {
-    const d = maisDias(dom, i), ok = feitos.has(d), prot = S.protegidos.has(d), hoje = d === h, fut = d > h, livre = !rotina.has(i);
+  // de segunda a domingo, como o "Esta semana" logo abaixo e o Resumo semanal: o fim de semana livre fica junto, no fim
+  const h = hojeISO(), S = sequencia(), seg = segundaDe(h), feitos = idx().dias, rotina = new Set(cfg().dias);
+  return `<ol class="semana" aria-label="Esta semana">${[1, 2, 3, 4, 5, 6, 0].map((i, k) => {
+    const d = maisDias(seg, k), ok = feitos.has(d), prot = S.protegidos.has(d), hoje = d === h, fut = d > h, livre = !rotina.has(i);
     const est = ok ? 'feito' : prot ? 'protegido' : hoje ? 'hoje' : fut ? 'futuro' : livre ? 'folga' : 'falta';
     const fala = ok ? 'o dia valeu' : prot ? 'salvo por uma folga' : hoje ? (livre ? 'hoje, dia livre' : 'hoje') : fut ? (livre ? 'dia livre' : '') : livre ? 'dia livre' : 'sem estudo';
     return `<li class="dia ${est}${hoje ? ' atual' : ''}${livre ? ' livre' : ''}"><span class="dia-l" aria-hidden="true">${SEMANA[i][0].toUpperCase()}</span><span class="dia-m" aria-hidden="true">${ok ? I.check : prot ? I.escudo : ''}</span><span class="kf-so-leitor">${SEMANA_L[i]}${fala ? ': ' + fala : ''}</span></li>`;
@@ -29,7 +29,7 @@ const viewHoje = {
     const S = sequencia(), s = sugestao(), due = cartoesDeHoje().length, P = datasPerto(), sem = resumoSemana(), ant = sem.vazio ? resumoSemana(maisDias(sem.seg, -7)) : null;
     const t = s && topico(s.t), a = s && apostilaDoAssunto(s.t), dose = s && s.tipo === 'lei' ? doseDe(s.t) : null;
     const lei = leiPendente(), prox = s && s.antigo ? proximaApostila() : null;
-    const estado = S.hojeFeito ? 'Hoje já valeu.' : S.livre ? 'Hoje é dia livre: não quebra a sequência.' : 'Um capítulo concluído ou a revisão fazem o dia valer.';
+    const estado = S.hojeFeito ? 'Hoje já valeu.' : S.livre ? 'Hoje é dia livre: não quebra a sequência.' : `Um capítulo concluído ou ${CARTOES_DO_DIA} cartões fazem o dia valer.`;
     return `${cab('Hoje', `${saudacao()}.`)}
       ${P.length ? (d => KitFacil.ui.faixa({ tipo: 'alerta', html: `<b>${d.em === 0 ? 'Hoje' : d.em === 1 ? 'Amanhã' : `Em ${d.em} dias`}:</b> ${esc(d.titulo)} (${fmtData(d.ini)}).${P.length > 1 ? ` Há mais ${plural(P.length - 1, 'data', 'datas')} perto.` : ''}`, acao: `<button type="button" class="kf-btn kf-sec" data-act="ver-edital" data-id="${esc(d.c)}">Ver no Edital</button>` }))(P[0]) : ''}
       <section class="folha hoje-folha" aria-label="Sequência e leitura de hoje">
@@ -37,7 +37,7 @@ const viewHoje = {
           <button type="button" class="btn-ic" data-act="sobre-sequencia" aria-label="Como funciona a sequência">${I.questoes}</button></div>
         ${tiraSemana()}
         ${!sem.vazio ? `<p class="hf-semana"><b>Esta semana:</b> ${esc(fraseSemana(sem) || plural(sem.dias, 'dia de estudo', 'dias de estudo'))}.</p>` : ant && !ant.vazio && fraseSemana(ant) ? `<p class="hf-semana"><b>Semana passada:</b> ${esc(fraseSemana(ant))}.</p>` : ''}
-        ${due ? `<button type="button" class="lin hoje-rel" data-kf-ir="relembrar" id="hoje-relembrar"><span class="lin-ic">${I.cartas}</span><span class="lin-tx"><b>Comece por Relembrar</b><small>${plural(due, 'cartão para hoje', 'cartões para hoje')}${S.hojeFeito ? '' : ` · ${plural(Math.min(due, CARTOES_DO_DIA), 'cartão respondido já faz', 'cartões respondidos já fazem')} o dia valer`}</small></span>${I.seta}</button>` : ''}
+        ${due ? `<button type="button" class="lin hoje-rel" data-kf-ir="relembrar" id="hoje-relembrar"><span class="lin-ic">${I.cartas}</span><span class="lin-tx"><b>Cartões de hoje</b><small>${plural(due, 'cartão para revisar', 'cartões para revisar')}${S.hojeFeito ? '' : ` · ${due <= CARTOES_DO_DIA ? (due === 1 ? 'ele já faz' : 'eles já fazem') : `${CARTOES_DO_DIA} já fazem`} o dia valer`}</small></span>${I.seta}</button>` : ''}
         ${s ? `<div class="sugestao"><span class="rotulo-mini">${s.antigo ? 'Você está em dia · para reler' : ROTULO_SUG[s.tipo]}</span><b>${esc(capTitulo(s.t))}</b><small>${dose ? esc(doseRotulo(dose)) : `Capítulo ${a.ids.indexOf(s.t) + 1} de ${a.caps} · ${esc(a.curto)}`}</small></div>
         ${s.antigo ? `<p class="apoio" role="status">Você leu tudo o que já foi escrito. ${prox ? `A próxima apostila é a de ${esc(prox.nome)}. ` : ''}Enquanto ela não chega, releia, faça os cartões e resolva questões no Tec.</p>` : ''}
         <button type="button" class="kf-btn kf-comecar bloco" id="hoje-estudar" data-act="estudar-proximo">${I.play}${s.tipo === 'lei' ? 'Ler a lei' : s.tipo === 'continuar' ? 'Continuar a leitura' : s.antigo ? 'Reler' : 'Ler agora'}</button>`
@@ -49,7 +49,7 @@ const viewHoje = {
 function sobreSequencia() {
   const S = sequencia(), L = cfg().dias.length === 5 && [1, 2, 3, 4, 5].every(d => cfg().dias.includes(d));
   abrirJanela({ titulo: 'Como funciona a sequência', corpo: `<div class="texto-janela">
-      <p>A sequência conta os dias seguidos em que o dia valeu. O dia vale com <b>um capítulo concluído</b> ou com <b>a revisão dos cartões</b>.</p>
+      <p>A sequência conta os dias seguidos em que o dia valeu. O dia vale com <b>um capítulo concluído</b> ou com <b>${CARTOES_DO_DIA} cartões respondidos</b> em Relembrar (ou todos os do dia, se forem menos).</p>
       <p><b>Dias livres.</b> ${L ? 'Sábado e domingo' : 'Os dias fora da sua rotina'} não quebram a sequência. Se você estudar, o dia soma.</p>
       <p><b>Folgas.</b> A cada 7 dias seguidos, o app guarda uma folga (até 2). Faltou um dia? A folga é gasta sozinha e a sequência continua. Você tem ${S.folgas ? plural(S.folgas, 'folga guardada', 'folgas guardadas') : 'nenhuma folga guardada'}.</p>
       <p>Sua maior sequência: ${plural(S.recorde, 'dia', 'dias')}.</p></div>` });
@@ -66,7 +66,7 @@ const viewEdital = {
     const discs = c.disc.filter(d => materia(d.m) && !d.fora), D = (c.datas || []).slice().sort((a, b) => a.ini < b.ini ? -1 : 1), fut = D.filter(d => d.ini >= h), pas = D.filter(d => d.ini < h);
     // data que pede uma ação (inscrição, pagamento) pode ser marcada como resolvida: aí o aviso de Hoje não aparece
     const dataLin = d => { const pede = d.acao && d.ini >= h && d.tipo !== 'prova', ok = pede && dataFeita(c.id, d.id);
-      return `<li class="${d.ini < h ? 'passou' : ''}"><span class="dt-dia">${fmtDataAno(d.ini)}</span><span class="dt-tx">${ok ? `<span class="grifo">${esc(d.titulo)}</span>` : esc(d.titulo)}${d.ini === h ? ' <b>(hoje)</b>' : ''}${pede ? KitFacil.ui.fato({ marcado: ok, marcar: 'Marcar como resolvido', desmarcar: 'Desmarcar resolvido', attrs: `data-act="data-feita" data-c="${esc(c.id)}" data-id="${esc(d.id)}"` }) : ''}</span></li>`; };
+      return `<li class="${d.ini < h ? 'passou' : ''}"><span class="dt-dia">${fmtDataAno(d.ini)}</span><span class="dt-tx">${ok ? `<span class="grifo">${esc(d.titulo)}</span>` : esc(d.titulo)}${d.ini === h ? ' <b>(hoje)</b>' : ''}</span>${pede ? KitFacil.ui.fato({ marcado: ok, marcar: 'Marcar como resolvido', desmarcar: 'Desmarcar resolvido', attrs: `data-act="data-feita" data-c="${esc(c.id)}" data-id="${esc(d.id)}"` }) : ''}</li>`; };
     return `${voltaMais()}${cab('Edital', 'Cobertura, contagem para a prova e datas importantes.')}
       ${A.length > 1 ? segHTML('ed-conc', A.map(x => [x.id, x.sigla]), c.id, 'Concurso') : ''}
       <section class="folha plano-capa" aria-label="${esc(c.sigla)}">
@@ -75,7 +75,7 @@ const viewEdital = {
         ${barraHTML(cb.pct, `Cobertura: ${cb.pct}%`, 'grifada alta')}
         <dl class="resumo">
           <div><dt>Prova</dt><dd>${c.dataProva ? `${fmtDataAno(c.dataProva)}${c.previsto ? ' (estimada)' : ''}` : 'sem data'}</dd></div>
-          ${ct ? `<div><dt>Contagem</dt><dd>${ct.texto}${ct.estimada && ct.n >= 0 ? ' (estimativa)' : ''}</dd></div>` : ''}
+          ${ct ? `<div><dt>Contagem</dt><dd>${ct.texto}</dd></div>` : ''}
           <div><dt>Banca</dt><dd>${esc(c.banca || 'a definir')}</dd></div>
         </dl>
       </section>
@@ -87,7 +87,7 @@ const viewEdital = {
 
       <section aria-labelledby="di-t"><div class="sec-cab"><h2 class="sec-t" id="di-t">Disciplinas</h2><span class="apoio">${discs.length}</span></div>
         <div class="caderno">${emOrdemDisc(discs).map(d => { const m = materia(d.m), p = coberturaDisc(d), temAp = AP.has(d.m);
-          return `<details class="disc" data-kf-secao="grupo" data-disc="${esc(d.m)}"><summary>${pontoCor(m)}<span class="disc-tx"><b>${esc(m.nome)}</b><small>${p.feitos} de ${p.n} concluídos${temAp ? '' : ' · sem apostila ainda'}</small>${barraHTML(p.pct, `${p.pct}% coberto`, 'grifada fina')}</span></summary>
+          return `<details class="disc" data-kf-secao="grupo" data-disc="${esc(d.m)}"><summary><span class="disc-tx"><b>${esc(m.nome)}</b><small>${p.feitos} de ${p.n} concluídos${temAp ? '' : ' · sem apostila ainda'}</small>${barraHTML(p.pct, `${p.pct}% coberto`, 'grifada fina')}</span></summary>
             <div class="disc-corpo"><ul class="assuntos">${d.topicos.map(topico).filter(Boolean).map(t => `<li><button type="button" class="assunto ${t.teoria ? 'd2' : 'd0'}" data-act="assunto" data-id="${esc(t.id)}"><span class="as-marca" aria-hidden="true">${t.teoria ? I.check : ''}</span><span class="as-nome"><span class="${t.teoria ? 'grifo' : ''}">${esc(t.nome)}</span></span><span class="kf-so-leitor">. ${t.teoria ? 'Concluído' : 'Não lido'}</span>${I.seta}</button></li>`).join('')}</ul></div></details>`; }).join('')}</div></section>
 
       ${ed && (ed.fontes || ed.fatos) ? `<section aria-labelledby="ap-t"><div class="sec-cab"><h2 class="sec-t" id="ap-t">Sobre o concurso</h2></div><div class="card apoio-secoes">
