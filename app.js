@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.19.0';
+const VERSAO = '1.19.1';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */

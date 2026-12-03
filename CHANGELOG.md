@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.19.1 · 2026-12-03
+
+- Kit Fácil 0.9.2 e Código 0.15.1 (pasta `comum/` igual à do Elétrica e do Conta): ao fechar uma janela, as caixas
+  marcadas e o segmento escolhido não piscam mais desmarcados no primeiro quadro da saída.
+
 ## 1.19.0 · 2026-12-02
 
 - **Edital do CONFEF no app:** Conselho Federal de Educação Física, Analista de Projetos (código 406), banca Instituto Quadrix, Edital nº 1 de 1º/12/2026. Prova objetiva e discursiva em 07/03/2027, de manhã, uma semana depois da do Cofen. Inscrições até 11/01/2027 (R$ 70,00, pagamento até 12/01).
