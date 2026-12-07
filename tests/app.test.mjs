@@ -54,12 +54,12 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com o
 test('Hoje limpo: sequência, semana, uma leitura e um botão; sem relógio, porcentagem ou contagem regressiva', async () => {
   const a = await abrir(), p = a.page; await p.locator('#view .hoje-folha').waitFor(); await pronto(p); await p.evaluate(() => render());
   const t = await p.locator('#view').innerText();
-  assert.match(t, /0 dias seguidos/); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
+  assert.match(t, /0 dias de estudo/); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
   assert.doesNotMatch(t, /%|Faltam \d+ dias|\d\d:\d\d|pontos|Nível/, 'a tela Hoje não mostra relógio, porcentagem, contagem regressiva nem pontos');
   assert.equal(await p.locator('#view .kf-btn').count(), 1, 'um botão só'); assert.equal((await p.locator('#hoje-estudar').innerText()).trim(), 'Ler agora');
   assert.equal(await p.locator('#view .semana .dia').count(), 7); assert.equal(await p.locator('#hoje-relembrar').count(), 0, 'sem cartões, sem linha de Relembrar');
   assert.equal(await p.locator('#view .kf-faixa').count(), 0, 'nenhuma data perto');
-  await p.click('#view [data-act="sobre-sequencia"]'); assert.match(await p.locator('.kf-dlg').innerText(), /um capítulo concluído[\s\S]*Sábado e domingo não quebram a sequência/); await p.keyboard.press('Escape');
+  await p.click('#view [data-act="sobre-sequencia"]'); assert.match(await p.locator('.kf-dlg').innerText(), /um capítulo[\s\S]*A conta só sobe\.[\s\S]*Sábado e domingo são livres/); await p.keyboard.press('Escape');
   await a.fechar();
   // uma data só aparece em Hoje quando está perto e pede ação: o fim da inscrição do Cofen (11/01/2027)
   const b = await abrir({ hoje: '2027-01-08' }); await b.page.locator('#view .hoje-folha').waitFor();
@@ -310,11 +310,17 @@ test('sequência: o dia vale com capítulo ou revisão; sábado e domingo são l
   assert.deepEqual(await seq(['2026-11-17', '2026-11-18', '2026-11-20']), [3, false, 0, 3, false, ['2026-11-19']], 'a folga de fábrica salva a quinta');
   assert.deepEqual(await seq(['2026-11-16', '2026-11-20']), [1, false, 0, 1, false, ['2026-11-17']], 'sem folga, a quarta quebra a sequência');
   assert.deepEqual(await seq(['2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-13']), [0, false, 0, 5, false, ['2026-11-09']], 'o recorde fica');
+  // Hoje mostra o total de dias de estudo, que só sobe; depois de dois dias de rotina parados, boas-vindas
+  await seq(['2026-11-12', '2026-11-13', '2026-11-18']); await p.evaluate(() => render());
+  assert.match(await p.locator('#view .hf-seq-tx').innerText(), /3 dias de estudo\s+Que bom ter você de volta\./);
+  await seq(['2026-11-20']); await p.evaluate(() => render());
+  assert.doesNotMatch(await p.locator('#view .hf-seq-tx').innerText(), /de volta/, 'o fim de semana não conta como ausência');
+  assert.equal(await p.locator('#view .semana .dia.protegido').count(), 0);
   // dia com cartão respondido mas sem rodada fechada não vale
   await p.evaluate(() => { DB.dias = [{ id: '2026-11-20', cap: 0, car: 3, lei: 1, vale: false }]; salvar({ quieto: true }); }); assert.equal(await p.evaluate(() => sequencia().n), 0);
   await a.fechar();
   const b = await abrir({ hoje: '2026-11-21' }); await b.page.locator('#view .hoje-folha').waitFor(); // sábado
-  assert.match(await b.page.locator('#view .hf-seq-tx').innerText(), /Hoje é dia livre: não quebra a sequência\./); assert.equal(await b.page.locator('#view .semana .dia.livre').count(), 2);
+  assert.match(await b.page.locator('#view .hf-seq-tx').innerText(), /Hoje é dia livre: se estudar, soma\./); assert.equal(await b.page.locator('#view .semana .dia.livre').count(), 2);
   await b.fechar();
 });
 

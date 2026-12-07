@@ -3,9 +3,9 @@
 Estudo para os concursos da ANPD (Especialista em Regulação de Proteção de Dados, banca Cebraspe: o foco) , do Cofen
 (Analista Técnico, banca Instituto Quadrix) e do CONFEF (Analista de Projetos, banca Instituto Quadrix), feito para estudar no caminho, pelo celular. O app **entrega a teoria em
 capítulos**, diz qual é a próxima leitura, traz de volta o que foi lido em **cartões de conceito**, mostra a **lei seca**
-de cada capítulo e mantém o hábito com a sequência de dias. **As questões são resolvidas fora do app, no Tec Concursos.**
+de cada capítulo e mantém o hábito contando os dias de estudo, numa conta que só sobe. **As questões são resolvidas fora do app, no Tec Concursos.**
 
-Versão **1.19.2** · Kit Fácil 0.9.2 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
+Versão **1.20.0** · Kit Fácil 0.9.2 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
 
 > **Fase de testes fechada (provisória).** Desde a 1.1.0 o app é de uso exclusivo do Bruno; desde a 1.13.0, voltado aos
 > concursos da ANPD e do Cofen (e, desde a 1.19.0, do CONFEF). Na 1.15.0 ele foi refeito no desenho combinado em 26/11/2026 ("estudo no ônibus"). No
@@ -16,7 +16,7 @@ Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e
 
 ## O que o app faz
 
-- **Hoje limpo:** a sequência de dias, a semana, **uma leitura sugerida e um botão**. Sem relógio, sem porcentagem e sem
+- **Hoje limpo:** os dias de estudo, a semana, **uma leitura sugerida e um botão**. Sem relógio, sem porcentagem e sem
   contagem regressiva. Uma data só aparece ali quando está a até 7 dias e pede uma ação (por exemplo, o fim da inscrição)
 - **A unidade de estudo é o capítulo concluído**, não o tempo nem a questão. No fim de cada capítulo: **Entendi** ou
   **Quero reler depois** (que guarda o capítulo na fila, sem concluir); em seguida, a lei seca do capítulo, o próximo capítulo e um atalho que só abre o Tec Concursos. Na leitura há barrinha de progresso e escolha do tamanho da letra
@@ -27,12 +27,13 @@ Faz parte do **Projeto Fácil** (Conta Fácil, Elétrica Fácil, Estudo Fácil e
   Língua Portuguesa (15 capítulos: 12 da ANPD e 3 só do Cofen), a de Direito Administrativo (16 capítulos: 12 assuntos da ANPD e 4 só do Cofen, em `mais`), a de Direito Constitucional (14 capítulos: 9 da ANPD e 5 só do Cofen) e a da LGPD (19 capítulos)
 - **Lei seca, sem travar a fila:** de cada capítulo concluído, uma dose só com os artigos daquele assunto, recortados do texto oficial
   (`DOSES`, em `leis.js`). O texto não muda: redações antigas e trechos riscados aparecem como no Planalto
-- **Relembrar:** cartões de conceito (frente pergunta, verso responde; **Lembrei** ou **Não lembrei**), escritos junto
+- **Relembrar:** cartões de conceito (frente pergunta, verso responde; **Lembrei** ou **Ainda não**), escritos junto
   com cada capítulo. Nascem quando o capítulo é concluído e voltam em 1, 3, 7, 15, 30 e 60 dias. Não são questões de
   banca. Cartão não lembrado: o app abre na hora **só o trecho** do capítulo que responde, e o cartão volta no dia
-  seguinte. O capítulo inteiro só volta à fila quando **mais da metade** dos cartões dele está como "não lembrei"
-- **Sequência:** o dia vale com um capítulo concluído **ou** com 5 cartões respondidos em Relembrar (ou todos os do dia, se forem menos). Sábado e
-  domingo são livres: não quebram a sequência e, com estudo, somam. A cada 7 dias seguidos entra uma folga (até 2)
+  seguinte. O capítulo inteiro só volta à fila quando **mais da metade** dos cartões dele está como "ainda não"
+- **Dias de estudo:** o dia vale com um capítulo concluído **ou** com 5 cartões respondidos em Relembrar (ou todos os do dia, se forem menos). Sábado e
+  domingo são livres e, com estudo, somam. Hoje mostra o total de dias de estudo, que nunca diminui (Regras, Art. 13);
+  depois de dois dias de rotina parados, Hoje dá boas-vindas. A sequência de dias seguidos (com as folgas) continua só no motor, para o recorde das medalhas da Chama
 - **Fila de leitura até 28/02/2027:** primeiro o que serve aos concursos e também à ANPD (Português, Direito
   Administrativo, Constitucional e LGPD); depois contratos e o resto do Cofen (o que o CONFEF também cobra vem junto);
   depois o que é só do CONFEF (prova em 07/03/2027); o que é só da ANPD, por último. Depois da prova do Cofen, o CONFEF
@@ -141,7 +142,7 @@ Regras:
 
 - **o dia vale** quando um capítulo é lido até o fim no app (Entendi ou Quero reler depois) ou quando 5 cartões são
   respondidos no dia (`CARTOES_DO_DIA`; menos, se a rodada for menor). Marcar um assunto à mão no Edital não faz o dia valer;
-- **sequência:** dias seguidos que valeram; dia fora da rotina é neutro (se houver estudo, soma); a cada 7 dias seguidos
+- **sequência (só para o recorde das medalhas; não aparece na tela):** dias seguidos que valeram; dia fora da rotina é neutro (se houver estudo, soma); a cada 7 dias seguidos
   entra uma folga (até 2), gasta sozinha num dia de falta;
 - **fila:** capítulos que voltaram pelos cartões; depois, na ordem dos assuntos, os capítulos não lidos; depois os
   guardados para reler (ainda não concluídos); por último, as doses de lei dos capítulos concluídos. Em Hoje, a dose
@@ -149,9 +150,9 @@ Regras:
   sugestão. O capítulo em que a leitura parou no meio vem antes de tudo;
 - **ordem dos assuntos:** grupo (comum à prova mais perto e à ANPD, só das provas perto, só da prova seguinte, só ANPD; as provas perto são as do Cofen e do CONFEF, em `PROVAS_PERTO`), disciplina (`ORDEM_DISC`, em `app.js`) e
   a ordem do edital. Depois da prova de um concurso, o que só ele cobra vai para o fim;
-- **cartões:** nascem com volta no dia seguinte; "Lembrei" sobe de caixa (3, 7, 15, 30 e 60 dias); "Não lembrei" volta
+- **cartões:** nascem com volta no dia seguinte; "Lembrei" sobe de caixa (3, 7, 15, 30 e 60 dias); "Ainda não" volta
   para o começo (1 dia). A rodada tem até 15 cartões. A medalha nova espera o fim da rodada;
-- **capítulo de volta à fila:** quando mais da metade dos cartões dele tem a última resposta "não lembrei". Reler o
+- **capítulo de volta à fila:** quando mais da metade dos cartões dele tem a última resposta "ainda não". Reler o
   capítulo zera essa conta;
 - **cobertura:** assuntos concluídos sobre assuntos do edital, sem peso;
 - **pontos:** 30 por capítulo concluído, 3 por conceito lembrado, 10 por dose de lei seca, 20 por dia que valeu e 50 por

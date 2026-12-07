@@ -15,26 +15,30 @@ const ligarSeg = (el, fn) => el && el.addEventListener('click', e => { const b =
 /* ---------- Hoje ---------- */
 function tiraSemana() {
   // de segunda a domingo, como o "Esta semana" logo abaixo e o Resumo semanal: o fim de semana livre fica junto, no fim
-  const h = hojeISO(), S = sequencia(), seg = segundaDe(h), feitos = idx().dias, rotina = new Set(cfg().dias);
+  const h = hojeISO(), seg = segundaDe(h), feitos = idx().dias, rotina = new Set(cfg().dias);
   return `<ol class="semana" aria-label="Esta semana">${[1, 2, 3, 4, 5, 6, 0].map((i, k) => {
-    const d = maisDias(seg, k), ok = feitos.has(d), prot = S.protegidos.has(d), hoje = d === h, fut = d > h, livre = !rotina.has(i);
-    const est = ok ? 'feito' : prot ? 'protegido' : hoje ? 'hoje' : fut ? 'futuro' : livre ? 'folga' : 'falta';
-    const fala = ok ? 'o dia valeu' : prot ? 'salvo por uma folga' : hoje ? (livre ? 'hoje, dia livre' : 'hoje') : fut ? (livre ? 'dia livre' : '') : livre ? 'dia livre' : 'sem registro';
-    return `<li class="dia ${est}${hoje ? ' atual' : ''}${livre ? ' livre' : ''}"><span class="dia-l" aria-hidden="true">${SEMANA[i][0].toUpperCase()}</span><span class="dia-m" aria-hidden="true">${ok ? I.check : prot ? I.escudo : ''}</span><span class="kf-so-leitor">${SEMANA_L[i]}${fala ? ': ' + fala : ''}</span></li>`;
+    const d = maisDias(seg, k), ok = feitos.has(d), hoje = d === h, fut = d > h, livre = !rotina.has(i);
+    // dia sem estudo fica neutro, sem marca: a tira mostra o ritmo, não cobra (Regras, Art. 13)
+    const est = ok ? 'feito' : hoje ? 'hoje' : fut ? 'futuro' : livre ? 'folga' : 'falta';
+    const fala = ok ? 'o dia valeu' : hoje ? (livre ? 'hoje, dia livre' : 'hoje') : fut ? (livre ? 'dia livre' : '') : livre ? 'dia livre' : 'sem registro';
+    return `<li class="dia ${est}${hoje ? ' atual' : ''}${livre ? ' livre' : ''}"><span class="dia-l" aria-hidden="true">${SEMANA[i][0].toUpperCase()}</span><span class="dia-m" aria-hidden="true">${ok ? I.check : ''}</span><span class="kf-so-leitor">${SEMANA_L[i]}${fala ? ': ' + fala : ''}</span></li>`;
   }).join('')}</ol>`;
 }
+// dias de rotina entre o último dia de estudo e hoje (sem contar os dois): dois ou mais, e o app dá boas-vindas na volta
+const diasDeRotinaEntre = (a, b) => { const R = new Set(cfg().dias); let n = 0; for (let d = maisDias(a, 1); d < b; d = maisDias(d, 1)) if (R.has(deISO(d).getDay())) n++; return n; };
 const ROTULO_SUG = { continuar: 'Continue de onde parou', cap: 'Próxima leitura', lei: 'Lei seca do capítulo', volta: 'Releitura para firmar', reler: 'Para reler' };
 const viewHoje = {
   html() {
     const S = sequencia(), s = sugestao(), due = cartoesDeHoje().length, P = datasPerto(), sem = resumoSemana(), ant = sem.vazio ? resumoSemana(maisDias(sem.seg, -7)) : null;
     const t = s && topico(s.t), a = s && apostilaDoAssunto(s.t), dose = s && s.tipo === 'lei' ? doseDe(s.t) : null;
     const lei = leiPendente(), prox = s && s.antigo ? proximaApostila() : null;
-    const estado = S.hojeFeito ? 'Hoje já valeu.' : S.livre ? 'Hoje é dia livre: não quebra a sequência.' : `Um capítulo concluído ou ${CARTOES_DO_DIA} cartões fazem o dia valer.`;
+    const nd = totais().dias, ult = [...idx().dias].filter(d => d < hojeISO()).sort().pop(), deVolta = !S.hojeFeito && ult && diasDeRotinaEntre(ult, hojeISO()) >= 2;
+    const estado = S.hojeFeito ? 'Hoje já valeu.' : deVolta ? `Que bom ter você de volta. Um capítulo ou ${CARTOES_DO_DIA} cartões fazem o dia valer.` : S.livre ? 'Hoje é dia livre: se estudar, soma.' : `Um capítulo concluído ou ${CARTOES_DO_DIA} cartões fazem o dia valer.`;
     return `${cab('Hoje', `${saudacao()}.`)}
       ${P.length ? (d => KitFacil.ui.faixa({ tipo: 'info', html: `<b>${d.em === 0 ? 'Hoje' : d.em === 1 ? 'Amanhã' : `Em ${d.em} dias`}:</b> ${esc(d.titulo)} (${fmtData(d.ini)}).${P.length > 1 ? ` Há mais ${plural(P.length - 1, 'data', 'datas')} perto.` : ''}`, acao: `<button type="button" class="kf-btn kf-sec" data-act="ver-edital" data-id="${esc(d.c)}">Ver no Edital</button>` }))(P[0]) : ''}
-      <section class="folha hoje-folha" aria-label="Sequência e leitura de hoje">
-        <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b><span class="hf-n">${S.n}</span> ${S.n === 1 ? 'dia seguido' : 'dias seguidos'}</b><small role="status">${estado}</small></span>
-          <button type="button" class="btn-ic" data-act="sobre-sequencia" aria-label="Como funciona a sequência">${I.questoes}</button></div>
+      <section class="folha hoje-folha" aria-label="Dias de estudo e leitura de hoje">
+        <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b><span class="hf-n">${nd}</span> ${nd === 1 ? 'dia de estudo' : 'dias de estudo'}</b><small role="status">${estado}</small></span>
+          <button type="button" class="btn-ic" data-act="sobre-sequencia" aria-label="Como contam os dias de estudo">${I.questoes}</button></div>
         ${tiraSemana()}
         ${!sem.vazio ? `<p class="hf-semana"><b>Esta semana:</b> ${esc(fraseSemana(sem) || plural(sem.dias, 'dia de estudo', 'dias de estudo'))}.</p>` : ant && !ant.vazio && fraseSemana(ant) ? `<p class="hf-semana"><b>Semana passada:</b> ${esc(fraseSemana(ant))}.</p>` : ''}
         ${due ? `<button type="button" class="lin hoje-rel" data-kf-ir="relembrar" id="hoje-relembrar"><span class="lin-ic">${I.cartas}</span><span class="lin-tx"><b>Cartões de hoje</b><small>${plural(due, 'cartão para revisar', 'cartões para revisar')}${S.hojeFeito ? '' : ` · ${due <= CARTOES_DO_DIA ? (due === 1 ? 'ele já faz' : 'eles já fazem') : `${CARTOES_DO_DIA} já fazem`} o dia valer`}</small></span>${I.seta}</button>` : ''}
@@ -47,12 +51,11 @@ const viewHoje = {
   },
 };
 function sobreSequencia() {
-  const S = sequencia(), L = cfg().dias.length === 5 && [1, 2, 3, 4, 5].every(d => cfg().dias.includes(d));
-  abrirJanela({ titulo: 'Como funciona a sequência', corpo: `<div class="texto-janela">
-      <p>A sequência conta os dias seguidos em que o dia valeu. O dia vale com <b>um capítulo concluído</b> ou com <b>${CARTOES_DO_DIA} cartões respondidos</b> em Relembrar (ou todos os do dia, se forem menos).</p>
-      <p><b>Dias livres.</b> ${L ? 'Sábado e domingo' : 'Os dias fora da sua rotina'} não quebram a sequência. Se você estudar, o dia soma.</p>
-      <p><b>Folgas.</b> A cada 7 dias seguidos, o app guarda uma folga (até 2). Teve um dia sem estudo? A folga cobre sozinha e a sequência continua. ${S.folgas ? `Você tem ${plural(S.folgas, 'folga guardada', 'folgas guardadas')}.` : 'A próxima folga chega com 7 dias seguidos.'}</p>
-      <p>Sua maior sequência: ${plural(S.recorde, 'dia', 'dias')}.</p></div>` });
+  const L = cfg().dias.length === 5 && [1, 2, 3, 4, 5].every(d => cfg().dias.includes(d));
+  abrirJanela({ titulo: 'Como contam os dias de estudo', corpo: `<div class="texto-janela">
+      <p>Cada dia em que você conclui <b>um capítulo</b> ou responde <b>${CARTOES_DO_DIA} cartões</b> em Relembrar (ou todos os do dia, se forem menos) vira um dia de estudo.</p>
+      <p><b>A conta só sobe.</b> Um dia parado não apaga nada do que você já fez. Quando voltar, é só continuar de onde parou.</p>
+      <p><b>Dias livres.</b> ${L ? 'Sábado e domingo' : 'Os dias fora da sua rotina'} são livres. Se você estudar, o dia soma.</p></div>` });
 }
 
 /* ---------- Edital: o painel ----------

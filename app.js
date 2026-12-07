@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.19.2';
+const VERSAO = '1.20.0';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -327,7 +327,10 @@ function agendarPintura() { if (pintarPendente) return; pintarPendente = true; r
 window.addEventListener('storage', e => { if (e.key === KEY + 'db') { const b = arrumarBanco(LS.get('db', null)); if (b) { DB = b; fotografar(); VER++; agendarPintura(); } } });
 
 /* ---------- Kit Fácil: avaliação, sobre, cópia de segurança, tema e sincronização ---------- */
-const NOVIDADES = [{ versao: '1.19.2', itens: [
+const NOVIDADES = [{ versao: '1.20.0', itens: [
+  'Hoje conta os seus dias de estudo, numa conta que só sobe. Um dia parado não apaga nada.',
+  'Ficou uns dias sem estudar? O app recebe você de volta, sem número zerado.',
+] }, { versao: '1.19.2', itens: [
   'O app fala com mais cuidado: nos cartões, "Ainda não" no lugar de "Não lembrei", e o fim da rodada conta o que você revisou.',
   'O capítulo que volta à fila agora aparece como uma releitura curta para firmar.',
 ] }, { versao: '1.19.0', itens: [

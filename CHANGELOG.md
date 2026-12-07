@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.20.0 · 2026-12-07
+
+- **Dias de estudo no lugar da sequência:** Hoje mostra quantos dias de estudo você já tem, numa conta que só sobe. Um dia parado não apaga nada (decisão do Bruno, Regras, Art. 13).
+- **Boas-vindas na volta:** depois de dois ou mais dias de rotina sem estudo, Hoje diz "Que bom ter você de volta" em vez de mostrar um número que caiu. O fim de semana livre não conta como ausência.
+- **Semana:** o dia sem estudo fica neutro, sem escudo de folga. A janela do "?" explica a conta nova.
+- **Medalhas da Chama:** continuam, pelo recorde de dias seguidos, que nunca diminui; a sequência deixou de aparecer na tela.
+
 ## 1.19.2 · 2026-12-07
 
 Tom acolhedor em todo o app (nova regra: nada soa como cobrança, nota ou fracasso; o erro aparece como o próximo passo):
