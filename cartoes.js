@@ -49,7 +49,7 @@ function relSeguir() {
   REL.fase = 'fim';
   const valeu = diaValer() || REL.valeu, antes = REL.antes, ok = REL.ok, n = REL.lista.length;
   salvar();
-  if (valeu && festa(antes, { rotulo: 'Revisão feita', linhas: [['Cartões', `${ok} de ${n} lembrados`]], aoFechar: () => setTimeout(medalhaFilaMostrar, 600) })) return;
+  if (valeu && festa(antes, { rotulo: 'Revisão feita', linhas: [['Cartões revisados', String(n)]], aoFechar: () => setTimeout(medalhaFilaMostrar, 600) })) return;
   setTimeout(() => jogoConferir(), 700);
 }
 const relFoco = () => requestAnimationFrame(() => { const e = $('#rel-foco'); if (e) try { e.focus({ preventScroll: true }); } catch {} });
@@ -69,8 +69,8 @@ const viewRelembrar = {
     if (REL.fase === 'fim') {
       const resto = due.length;
       return `${cab('Relembrar', 'Revisão feita.')}
-        <section class="folha rel-fim" aria-labelledby="rel-foco"><p class="rel-n" id="rel-foco" tabindex="-1"><span class="grifo">${REL.ok}</span> de ${plural(n, 'cartão lembrado', 'cartões lembrados')}</p>
-          <p class="apoio">${REL.no ? 'Os que você não lembrou voltam amanhã.' : 'Todos voltam mais adiante, cada vez mais espaçados.'}</p>
+        <section class="folha rel-fim" aria-labelledby="rel-foco"><p class="rel-n" id="rel-foco" tabindex="-1"><span class="grifo">${n}</span> ${n === 1 ? 'cartão revisado' : 'cartões revisados'}</p>
+          <p class="apoio">${REL.no ? `${REL.ok ? `Você lembrou ${REL.ok}. ` : ''}${REL.no === 1 ? 'O outro volta' : 'Os outros voltam'} amanhã: ver de novo é o que fixa.` : 'Todos lembrados. Eles voltam mais adiante, cada vez mais espaçados.'}</p>
           ${resto ? `<button type="button" class="kf-btn kf-sec bloco" data-act="rel-comecar">Fazer mais uma rodada</button><p class="apoio">${plural(resto, 'cartão ainda espera', 'cartões ainda esperam')} por você hoje.</p>` : ''}
           <button type="button" class="kf-btn kf-comecar bloco" data-kf-ir="hoje">Voltar para Hoje</button></section>`;
     }
@@ -87,11 +87,11 @@ const viewRelembrar = {
         <p class="rel-f" id="rel-foco" tabindex="-1">${apFmt(d.f)}</p>
         ${REL.fase === 'frente' ? `<button type="button" class="kf-btn kf-pri bloco" data-act="rel-ver" id="rel-ver">Ver a resposta</button>` : `
         <div class="rel-v"><span class="rotulo-mini">Resposta</span><p id="rel-resp" tabindex="-1">${apFmt(d.v)}</p></div>`}
-        ${REL.fase === 'verso' ? `<div class="rel-botoes"><button type="button" class="kf-btn kf-sec" data-act="rel-nao" id="rel-nao">Não lembrei</button><button type="button" class="kf-btn kf-pri" data-act="rel-sim" id="rel-sim">${I.check}Lembrei</button></div>` : ''}
+        ${REL.fase === 'verso' ? `<div class="rel-botoes"><button type="button" class="kf-btn kf-sec" data-act="rel-nao" id="rel-nao">Ainda não</button><button type="button" class="kf-btn kf-pri" data-act="rel-sim" id="rel-sim">${I.check}Lembrei</button></div>` : ''}
       </section>
       ${tr ? `<section class="card rel-trecho" aria-labelledby="rel-tr-t"><span class="rotulo-mini">O trecho do capítulo que responde</span><h2 class="ap-h" id="rel-tr-t">${apFmt(tr.titulo)}</h2><div class="ap-folha">${tr.html}</div>
-          ${REL.voltou ? KitFacil.ui.faixa({ tipo: 'info', html: 'Mais da metade dos cartões deste capítulo não foi lembrada. Ele voltou para a sua fila de leitura.' }) : ''}
-          <p class="apoio">Este cartão volta amanhã.</p>
+          ${REL.voltou ? KitFacil.ui.faixa({ tipo: 'info', html: 'Este capítulo entra de novo na sua fila, para uma releitura curta. Reler depois de alguns dias é o que firma a memória.' }) : ''}
+          <p class="apoio">Este cartão volta amanhã. Ver de novo é o que fixa.</p>
           <button type="button" class="kf-btn kf-pri bloco" data-act="rel-seguir" id="rel-seguir">Continuar</button></section>` : ''}`;
   },
 };

@@ -19,11 +19,11 @@ function tiraSemana() {
   return `<ol class="semana" aria-label="Esta semana">${[1, 2, 3, 4, 5, 6, 0].map((i, k) => {
     const d = maisDias(seg, k), ok = feitos.has(d), prot = S.protegidos.has(d), hoje = d === h, fut = d > h, livre = !rotina.has(i);
     const est = ok ? 'feito' : prot ? 'protegido' : hoje ? 'hoje' : fut ? 'futuro' : livre ? 'folga' : 'falta';
-    const fala = ok ? 'o dia valeu' : prot ? 'salvo por uma folga' : hoje ? (livre ? 'hoje, dia livre' : 'hoje') : fut ? (livre ? 'dia livre' : '') : livre ? 'dia livre' : 'sem estudo';
+    const fala = ok ? 'o dia valeu' : prot ? 'salvo por uma folga' : hoje ? (livre ? 'hoje, dia livre' : 'hoje') : fut ? (livre ? 'dia livre' : '') : livre ? 'dia livre' : 'sem registro';
     return `<li class="dia ${est}${hoje ? ' atual' : ''}${livre ? ' livre' : ''}"><span class="dia-l" aria-hidden="true">${SEMANA[i][0].toUpperCase()}</span><span class="dia-m" aria-hidden="true">${ok ? I.check : prot ? I.escudo : ''}</span><span class="kf-so-leitor">${SEMANA_L[i]}${fala ? ': ' + fala : ''}</span></li>`;
   }).join('')}</ol>`;
 }
-const ROTULO_SUG = { continuar: 'Continue de onde parou', cap: 'Próxima leitura', lei: 'Lei seca do capítulo', volta: 'Para reler: os cartões pediram', reler: 'Para reler' };
+const ROTULO_SUG = { continuar: 'Continue de onde parou', cap: 'Próxima leitura', lei: 'Lei seca do capítulo', volta: 'Releitura para firmar', reler: 'Para reler' };
 const viewHoje = {
   html() {
     const S = sequencia(), s = sugestao(), due = cartoesDeHoje().length, P = datasPerto(), sem = resumoSemana(), ant = sem.vazio ? resumoSemana(maisDias(sem.seg, -7)) : null;
@@ -31,7 +31,7 @@ const viewHoje = {
     const lei = leiPendente(), prox = s && s.antigo ? proximaApostila() : null;
     const estado = S.hojeFeito ? 'Hoje já valeu.' : S.livre ? 'Hoje é dia livre: não quebra a sequência.' : `Um capítulo concluído ou ${CARTOES_DO_DIA} cartões fazem o dia valer.`;
     return `${cab('Hoje', `${saudacao()}.`)}
-      ${P.length ? (d => KitFacil.ui.faixa({ tipo: 'alerta', html: `<b>${d.em === 0 ? 'Hoje' : d.em === 1 ? 'Amanhã' : `Em ${d.em} dias`}:</b> ${esc(d.titulo)} (${fmtData(d.ini)}).${P.length > 1 ? ` Há mais ${plural(P.length - 1, 'data', 'datas')} perto.` : ''}`, acao: `<button type="button" class="kf-btn kf-sec" data-act="ver-edital" data-id="${esc(d.c)}">Ver no Edital</button>` }))(P[0]) : ''}
+      ${P.length ? (d => KitFacil.ui.faixa({ tipo: 'info', html: `<b>${d.em === 0 ? 'Hoje' : d.em === 1 ? 'Amanhã' : `Em ${d.em} dias`}:</b> ${esc(d.titulo)} (${fmtData(d.ini)}).${P.length > 1 ? ` Há mais ${plural(P.length - 1, 'data', 'datas')} perto.` : ''}`, acao: `<button type="button" class="kf-btn kf-sec" data-act="ver-edital" data-id="${esc(d.c)}">Ver no Edital</button>` }))(P[0]) : ''}
       <section class="folha hoje-folha" aria-label="Sequência e leitura de hoje">
         <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b><span class="hf-n">${S.n}</span> ${S.n === 1 ? 'dia seguido' : 'dias seguidos'}</b><small role="status">${estado}</small></span>
           <button type="button" class="btn-ic" data-act="sobre-sequencia" aria-label="Como funciona a sequência">${I.questoes}</button></div>
@@ -51,7 +51,7 @@ function sobreSequencia() {
   abrirJanela({ titulo: 'Como funciona a sequência', corpo: `<div class="texto-janela">
       <p>A sequência conta os dias seguidos em que o dia valeu. O dia vale com <b>um capítulo concluído</b> ou com <b>${CARTOES_DO_DIA} cartões respondidos</b> em Relembrar (ou todos os do dia, se forem menos).</p>
       <p><b>Dias livres.</b> ${L ? 'Sábado e domingo' : 'Os dias fora da sua rotina'} não quebram a sequência. Se você estudar, o dia soma.</p>
-      <p><b>Folgas.</b> A cada 7 dias seguidos, o app guarda uma folga (até 2). Faltou um dia? A folga é gasta sozinha e a sequência continua. Você tem ${S.folgas ? plural(S.folgas, 'folga guardada', 'folgas guardadas') : 'nenhuma folga guardada'}.</p>
+      <p><b>Folgas.</b> A cada 7 dias seguidos, o app guarda uma folga (até 2). Teve um dia sem estudo? A folga cobre sozinha e a sequência continua. ${S.folgas ? `Você tem ${plural(S.folgas, 'folga guardada', 'folgas guardadas')}.` : 'A próxima folga chega com 7 dias seguidos.'}</p>
       <p>Sua maior sequência: ${plural(S.recorde, 'dia', 'dias')}.</p></div>` });
 }
 
@@ -106,7 +106,7 @@ function assuntoFicha(tId) {
   const m = materia(t.m), a = apostilaDoAssunto(t.id), C = cartoesDe(t.id), dose = doseDe(t.id), px = C.map(c => c.due).sort()[0], h = hojeISO();
   abrirJanela({ titulo: t.nome, contexto: m ? m.nome : '',
     corpo: `<dl class="resumo">
-        <div><dt>Situação</dt><dd>${t.volta ? 'Voltou para a fila' : t.teoria ? `Concluído em ${fmtData(iso(new Date(t.teoria)))}` : 'Não lido'}</dd></div>
+        <div><dt>Situação</dt><dd>${t.volta ? 'Na fila para firmar' : t.teoria ? `Concluído em ${fmtData(iso(new Date(t.teoria)))}` : 'Não lido'}</dd></div>
         <div><dt>Apostila</dt><dd>${a ? `${esc(a.curto)}, capítulo ${a.ids.indexOf(t.id) + 1}` : 'ainda não escrita'}</dd></div>
         ${C.length ? `<div><dt>Cartões</dt><dd>${C.length} · ${px <= h ? 'há cartão para hoje' : 'próximo em ' + fmtData(px)}</dd></div>` : ''}
         ${dose ? `<div><dt>Lei seca</dt><dd>${t.lei ? 'lida' : 'não lida'}</dd></div>` : ''}
@@ -129,7 +129,7 @@ function assuntoFicha(tId) {
 
 /* ---------- Medalhas: a coleção, por família ---------- */
 const medalhaBotao = (m, s, ganhas) => { const tem = ganhas.has(m.id), p = m.prog && !tem ? m.prog(s) : null;
-  return `<li><button type="button" class="medalha ${tem ? 'tem' : ''}" data-act="medalha" data-id="${m.id}">${medalhaSVG(m, { apagada: !tem })}<span class="med-nome">${esc(m.nome)}</span>${p ? `<span class="med-prog">${nBR(p[0])}/${nBR(p[1])}</span>` : ''}<span class="kf-so-leitor">. ${METAL_NOME[m.metal]}. ${tem ? 'Na coleção' : 'Falta ganhar. ' + esc(m.como)}</span></button></li>`; };
+  return `<li><button type="button" class="medalha ${tem ? 'tem' : ''}" data-act="medalha" data-id="${m.id}">${medalhaSVG(m, { apagada: !tem })}<span class="med-nome">${esc(m.nome)}</span>${p ? `<span class="med-prog">${nBR(p[0])}/${nBR(p[1])}</span>` : ''}<span class="kf-so-leitor">. ${METAL_NOME[m.metal]}. ${tem ? 'Na coleção' : 'Ainda por vir. ' + esc(m.como)}</span></button></li>`; };
 const viewMedalhas = {
   html() {
     if (!jogoLigado()) return `${voltaMais()}${cab('Medalhas')}${KitFacil.ui.vazio({ titulo: 'Medalhas desligadas', texto: 'Ligue as medalhas e os níveis nos Ajustes.', acao: `<button type="button" class="kf-btn kf-pri" data-kf-ir="ajustes">Abrir os Ajustes</button>` })}`;
@@ -157,7 +157,7 @@ const viewSemanas = {
     const nome = r => r.seg === atual ? 'Esta semana' : r.seg === maisDias(atual, -7) ? 'Semana passada' : `${fmtData(r.seg)} a ${fmtData(maisDias(r.seg, 6))}`;
     const topo = `${voltaMais()}${cab('Resumo semanal', 'O que você fez em cada semana. É registro, não é meta.')}`;
     if (W.every(r => r.vazio)) return `${topo}${KitFacil.ui.vazio({ titulo: 'Sua primeira semana começa agora', texto: 'Cada capítulo concluído e cada cartão respondido entram aqui.', acao: `<button type="button" class="kf-btn kf-comecar" data-act="estudar-proximo">${I.play}Ler agora</button>` })}`;
-    return `${topo}<ul class="card lista semanas">${W.map(r => `<li class="sem-lin"><b>${nome(r)}</b>${r.vazio ? '<span class="apoio">Ainda em branco.</span>' : `<dl class="resumo"><div><dt>Capítulos concluídos</dt><dd>${r.cap}</dd></div><div><dt>Cartões respondidos</dt><dd>${r.car}</dd></div><div><dt>Doses de lei seca</dt><dd>${r.lei}</dd></div><div><dt>Dias que valeram</dt><dd>${r.dias}</dd></div></dl>`}</li>`).join('')}</ul>`;
+    return `${topo}<ul class="card lista semanas">${W.map(r => `<li class="sem-lin"><b>${nome(r)}</b>${r.vazio ? '<span class="apoio">A semana está só começando.</span>' : `<dl class="resumo"><div><dt>Capítulos concluídos</dt><dd>${r.cap}</dd></div><div><dt>Cartões respondidos</dt><dd>${r.car}</dd></div><div><dt>Doses de lei seca</dt><dd>${r.lei}</dd></div><div><dt>Dias que valeram</dt><dd>${r.dias}</dd></div></dl>`}</li>`).join('')}</ul>`;
   },
 };
 

@@ -169,7 +169,7 @@ const viewCapitulo = {
     if (!c) { if (tx.erro) delete AP_TXT[a.m]; return `${volta}${cab(t.nome, esc(a.curto))}${KitFacil.ui.vazio({ titulo: 'Não deu para abrir o capítulo', texto: 'Confira a internet e tente de novo.' })}`; }
     const fim = capFim && capFim.t === capId ? capFim : null;
     return `${capTopo(volta)}${cab(c.titulo, `Capítulo ${i + 1} de ${caps.length} · ${esc(a.curto)}`)}
-      ${t.volta ? KitFacil.ui.faixa({ tipo: 'info', html: 'Este capítulo voltou para a fila: mais da metade dos cartões dele não foi lembrada.' }) : ''}
+      ${t.volta ? KitFacil.ui.faixa({ tipo: 'info', html: 'Releitura para firmar: os cartões deste capítulo pediram mais uma passada.' }) : ''}
       ${progHTML()}
       <article class="folha ap-folha" lang="pt-BR" data-letra="${letra()}">${apBlocos(c.b)}</article>
       <section class="card ap-fim" id="ap-fim" aria-labelledby="ap-fim-t">${fim ? capFimHTML(fim) : `

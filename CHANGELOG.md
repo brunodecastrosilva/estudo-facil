@@ -3,6 +3,17 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.19.2 · 2026-12-07
+
+Tom acolhedor em todo o app (nova regra: nada soa como cobrança, nota ou fracasso; o erro aparece como o próximo passo):
+
+- **Relembrar:** o botão "Não lembrei" virou "Ainda não". O fim da rodada conta os cartões revisados e diz quantos você lembrou, em vez de "2 de 6".
+- **Capítulo que volta à fila:** o aviso não fala mais em "mais da metade não foi lembrada"; diz que é uma releitura curta para firmar. Em Hoje, a linha se chama "Releitura para firmar".
+- **Sequência:** o texto das folgas não pergunta "Faltou um dia?" nem diz "nenhuma folga guardada".
+- **Hoje:** o aviso de data perto usa a faixa de informação, sem a cor de alerta.
+- **Medalhas:** a que ainda não saiu diz "Ainda por vir", não "Falta ganhar". Resumo semanal: "A semana está só começando", não "Ainda em branco".
+- **Discursiva:** o pedido de correção pede para começar pelo que o texto faz bem e terminar com um próximo passo; o aviso de limite de linhas sugere enxugar.
+
 ## 1.19.1 · 2026-12-03
 
 - Kit Fácil 0.9.2 e Código 0.15.1 (pasta `comum/` igual à do Elétrica e do Conta): ao fechar uma janela, as caixas

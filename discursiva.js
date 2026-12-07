@@ -89,11 +89,11 @@ const viewDiscursiva = {
     $('#ds-enviar', v).addEventListener('click', async () => {
       guardar(); const L = linhasDe(ta.value);
       if (L.palavras < 30) { KitFacil.apontar(ta); avisar('Escreva o seu texto antes de enviar.'); return; }
-      const txt = ['[Estudo Fácil · discursiva para correção]', `Tema (${d.oficial ? `${d.org} ${d.ano}, oficial` : 'do instrutor'}; id ${d.id}): ${d.tema}`, `${d.tipo}, até ${d.linhas} linhas, ${d.pontos} pontos. Tópicos: ${d.topicos.map(([t, p], i) => `${i + 1}) ${t}${p ? ` [${p}]` : ''}`).join(' ')}`, `Meu texto (cerca de ${L.linhas} linhas):\n${ta.value.trim()}`, 'Corrija como a banca: nota por tópico, o que faltou, erros de português e uma nota final. Grave a correção no app.'].join('\n\n');
+      const txt = ['[Estudo Fácil · discursiva para correção]', `Tema (${d.oficial ? `${d.org} ${d.ano}, oficial` : 'do instrutor'}; id ${d.id}): ${d.tema}`, `${d.tipo}, até ${d.linhas} linhas, ${d.pontos} pontos. Tópicos: ${d.topicos.map(([t, p], i) => `${i + 1}) ${t}${p ? ` [${p}]` : ''}`).join(' ')}`, `Meu texto (cerca de ${L.linhas} linhas):\n${ta.value.trim()}`, 'Corrija como a banca, no tom das Regras do Estudo Fácil: comece pelo que o texto já faz bem, dê a nota por tópico, mostre o que somaria pontos e os ajustes de português, e feche com a nota final e um próximo passo. Grave a correção no app.'].join('\n\n');
       const ok = await copiarTexto(txt);
       if (ok) { const r = redacaoDe(d.id); r.env = agora(); salvar({ quieto: true }); window.open(URL_CLAUDE, '_blank', 'noopener'); }
       avisar(ok ? 'Texto copiado. Cole no Claude e envie.' : 'Não deu para copiar. Tente de novo.');
     });
   },
 };
-const contagemDisc = (L, d) => !L.palavras ? `Limite: ${d.linhas} linhas, perto de ${d.linhas * 11} palavras.` : `${plural(L.palavras, 'palavra', 'palavras')}, perto de ${plural(L.linhas, 'linha', 'linhas')} de ${d.linhas}.${L.linhas > d.linhas ? ' Passou do limite: a banca despreza o excesso.' : ''}`;
+const contagemDisc = (L, d) => !L.palavras ? `Limite: ${d.linhas} linhas, perto de ${d.linhas * 11} palavras.` : `${plural(L.palavras, 'palavra', 'palavras')}, perto de ${plural(L.linhas, 'linha', 'linhas')} de ${d.linhas}.${L.linhas > d.linhas ? ' Na prova, o que passar do limite não é lido: vale enxugar.' : ''}`;

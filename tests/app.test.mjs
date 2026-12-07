@@ -267,29 +267,29 @@ test('Relembrar: lembrou sobe de caixa; não lembrou abre só o trecho e volta a
   assert.match(await p.locator('#view').innerText(), /Cartão 1 de 6[\s\S]*LGPD \(Lei 13\.709\/2018\) · Os direitos do titular \(arts\. 17 a 22\)\s+Quando e como o titular exerce os direitos do art\. 18\?/);
   assert.equal(await p.locator('#view .rel-v').count(), 0, 'a resposta só aparece depois do toque');
   await p.click('#rel-ver'); assert.match(await p.locator('#view .rel-v').innerText(), /Resposta\s+A qualquer momento, mediante requisição ao controlador\./);
-  assert.deepEqual(await p.locator('#view .rel-botoes .kf-btn').allInnerTexts().then(L => L.map(x => x.trim())), ['Não lembrei', 'Lembrei']);
+  assert.deepEqual(await p.locator('#view .rel-botoes .kf-btn').allInnerTexts().then(L => L.map(x => x.trim())), ['Ainda não', 'Lembrei']);
   await p.click('#rel-sim'); await p.locator('#rel-ver').waitFor();
   assert.deepEqual(await p.evaluate(() => { const c = DB.cartoes.find(x => x.id === 'anpd-lgpd-10#a'); return [c.cx, c.due, c.ok, c.ult, DB.dias[0].car, DB.dias[0].vale]; }), [1, '2026-11-26', 1, 'ok', 1, false], 'lembrou: volta em 3 dias; a rodada ainda não acabou');
   // não lembrou: o app abre na hora só o trecho do capítulo, e o cartão volta no dia seguinte
   await p.click('#rel-ver'); await p.click('#rel-nao'); await p.locator('#rel-seguir').waitFor();
   const tr = await p.locator('#view .rel-trecho').innerText();
-  assert.match(tr, /O trecho do capítulo que responde\s+Os nove direitos do art\. 18[\s\S]*Anonimização, bloqueio ou eliminação[\s\S]*Este cartão volta amanhã\./); assert.doesNotMatch(tr, /Os prazos do art\. 19|Como se exerce|Modelo de item/, 'só o trecho, não o capítulo');
+  assert.match(tr, /O trecho do capítulo que responde\s+Os nove direitos do art\. 18[\s\S]*Anonimização, bloqueio ou eliminação[\s\S]*Este cartão volta amanhã\. Ver de novo é o que fixa\./); assert.doesNotMatch(tr, /Os prazos do art\. 19|Como se exerce|Modelo de item/, 'só o trecho, não o capítulo');
   assert.deepEqual(await p.evaluate(() => { const c = DB.cartoes.find(x => x.id === 'anpd-lgpd-10#b'); return [c.cx, c.due, c.no, c.ult, !!topico('anpd-lgpd-10').volta]; }), [0, '2026-11-24', 1, 'no', false]);
   await p.click('#rel-seguir');
   for (let i = 0; i < 2; i++) { await p.click('#rel-ver'); await p.click('#rel-nao'); await p.click('#rel-seguir'); }
   assert.equal(await p.evaluate(() => !!topico('anpd-lgpd-10').volta), false, 'três de seis não é mais da metade');
   await p.click('#rel-ver'); await p.click('#rel-nao'); await p.locator('#rel-seguir').waitFor();
-  assert.match(await p.locator('#view .rel-trecho .kf-faixa').innerText(), /Mais da metade dos cartões deste capítulo não foi lembrada\. Ele voltou para a sua fila de leitura\./);
+  assert.match(await p.locator('#view .rel-trecho .kf-faixa').innerText(), /Este capítulo entra de novo na sua fila, para uma releitura curta\./);
   assert.deepEqual(await p.evaluate(() => [!!topico('anpd-lgpd-10').volta, fila()[0]]), [true, { tipo: 'volta', t: 'anpd-lgpd-10' }]);
   await p.click('#rel-seguir'); await p.click('#rel-ver'); await p.click('#rel-sim');
   // fim da rodada: a revisão faz o dia valer, mesmo sem capítulo
-  await p.locator('#festa-ok').waitFor(); assert.match(await p.locator('.festa').innerText(), /O dia valeu!\s+Revisão feita[\s\S]*Cartões\s+2 de 6 lembrados/); await fecharFesta(p);
-  assert.match(await p.locator('#view').innerText(), /Revisão feita\.\s+2 de 6 cartões lembrados\s+Os que você não lembrou voltam amanhã\./);
+  await p.locator('#festa-ok').waitFor(); assert.match(await p.locator('.festa').innerText(), /O dia valeu!\s+Revisão feita[\s\S]*Cartões revisados\s+6/); await fecharFesta(p);
+  assert.match(await p.locator('#view').innerText(), /Revisão feita\.\s+6 cartões revisados\s+Você lembrou 2\. Os outros voltam amanhã: ver de novo é o que fixa\./);
   assert.deepEqual(await p.evaluate(() => [DB.dias, sequencia().n, cartoesDeHoje().length, totais().lembrados]), [[{ id: HOJE, cap: 0, car: 6, lei: 0, vale: true }], 1, 0, 2]);
   await fecharMedalhas(p);
   // o capítulo que voltou aparece em Hoje e na tela dele; reler zera a conta dos cartões
-  await nav(p, 'hoje'); assert.match(await p.locator('#view .sugestao').innerText(), /Para reler: os cartões pediram\s+Os direitos do titular/);
-  await p.click('#hoje-estudar'); await p.locator('#view .ap-folha').waitFor(); assert.match(await p.locator('#view .kf-faixa').innerText(), /Este capítulo voltou para a fila/);
+  await nav(p, 'hoje'); assert.match(await p.locator('#view .sugestao').innerText(), /Releitura para firmar\s+Os direitos do titular/);
+  await p.click('#hoje-estudar'); await p.locator('#view .ap-folha').waitFor(); assert.match(await p.locator('#view .kf-faixa').innerText(), /Releitura para firmar: os cartões deste capítulo pediram mais uma passada/);
   await p.click('#cap-entendi'); assert.ok(await esperar(() => p.evaluate(() => !topico('anpd-lgpd-10').volta && DB.cartoes.every(c => c.ult === '') && DB.cartoes.length === 6 && DB.dias[0].cap === 1)));
   await nav(p, 'relembrar'); assert.match(await p.locator('#view').innerText(), /Nenhum cartão para hoje\s+Os próximos voltam amanhã\.[\s\S]*Cartões no baralho\s+6\s+Vezes em que você lembrou\s+2/);
   // as caixas: 1, 3, 7, 15, 30 e 60 dias
@@ -392,7 +392,7 @@ test('discursiva: temas oficiais e do instrutor, contagem de linhas, rascunho gu
   await p.fill('#ds-txt', 'Texto curto.'); await p.click('#ds-enviar');
   assert.equal(await p.evaluate(() => window.__copiado || ''), '', 'texto curto demais não é enviado'); assert.equal(await p.getAttribute('#ds-txt', 'aria-invalid'), 'true');
   const frase = 'O controlador comunica à ANPD e aos titulares o incidente que possa acarretar risco ou dano relevante. ';
-  await p.fill('#ds-txt', frase.repeat(22)); assert.match(await p.locator('#ds-cont').innerText(), /374 palavras, perto de 34 linhas de 30\. Passou do limite/);
+  await p.fill('#ds-txt', frase.repeat(22)); assert.match(await p.locator('#ds-cont').innerText(), /374 palavras, perto de 34 linhas de 30\. Na prova, o que passar do limite não é lido/);
   await p.fill('#ds-txt', frase.repeat(12)); await p.locator('#ds-txt').blur();
   assert.deepEqual(await p.evaluate(() => DB.redacoes.map(r => [r.id, r.txt.length > 1000, r.env])), [['i-incidente', true, 0]], 'o rascunho fica guardado');
   await p.click('#ds-enviar');
