@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.20.4';
+const VERSAO = '1.20.5';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -331,7 +331,7 @@ function agendarPintura() { if (pintarPendente) return; pintarPendente = true; r
 window.addEventListener('storage', e => { if (e.key === KEY + 'db') { const b = arrumarBanco(LS.get('db', null)); if (b) { DB = b; fotografar(); VER++; agendarPintura(); } } });
 
 /* ---------- Kit Fácil: avaliação, sobre, cópia de segurança, tema e sincronização ---------- */
-const NOVIDADES = [{ versao: '1.20.4', itens: ['Nos Ajustes, o resumo de cada linha aparece inteiro, sem reticências, e as guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar.'] }, { versao: '1.20.3', itens: [
+const NOVIDADES = [{ versao: '1.20.5', itens: ['As guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar. O resto do Kit dos quatro apps ficou igual.'] }, { versao: '1.20.4', itens: ['Nos Ajustes, o resumo de cada linha aparece inteiro, sem reticências, e as guias que não cabem na tela mostram, esmaecidas na borda, que dá para rolar.'] }, { versao: '1.20.3', itens: [
   'Relembrar: tocou errado? O aviso traz Desfazer.',
   'Edital: o destaque é o que você já concluiu, não a porcentagem.',
   'Discursiva: Enviar ao instrutor abre a conversa do Estudo Fácil.',
