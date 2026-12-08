@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.20.4 · 2026-12-08
+
+Kit Fácil 0.9.4, vindo da auditoria do Guitarra Fácil (pedido do Bruno: "Faça todas as correções e melhorias apontadas"):
+
+- **Ajustes:** o resumo de cada linha quebra a linha em vez de cortar com reticências em 320 e 390 px.
+- **Guias:** a barra de guias que não cabe esmaece a borda por onde continua e, ao abrir, rola até a guia escolhida.
+
 ## 1.20.3 · 2026-12-08
 
 O que ficou da auditoria de 1.20.1:
