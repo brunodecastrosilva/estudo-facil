@@ -54,7 +54,7 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com o
 test('Hoje limpo: sequência, semana, uma leitura e um botão; sem relógio, porcentagem ou contagem regressiva', async () => {
   const a = await abrir(), p = a.page; await p.locator('#view .hoje-folha').waitFor(); await pronto(p); await p.evaluate(() => render());
   const t = await p.locator('#view').innerText();
-  assert.match(t, /Seu primeiro dia de estudo/); assert.doesNotMatch(t, /\b0 dias/, 'no primeiro dia, nada de contagem zerada'); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
+  assert.match(t, /Primeiro dia de estudo/); assert.doesNotMatch(t, /\b0 dias/, 'no primeiro dia, nada de contagem zerada'); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
   assert.doesNotMatch(t, /%|Faltam|\d+ dias até|\d\d:\d\d|pontos|Nível/, 'a tela Hoje não mostra relógio, porcentagem, contagem regressiva nem pontos');
   assert.equal(await p.locator('#view .kf-btn').count(), 1, 'um botão só'); assert.equal((await p.locator('#hoje-estudar').innerText()).trim(), 'Ler agora');
   assert.equal(await p.locator('#view .semana .dia').count(), 7); assert.equal(await p.locator('#hoje-relembrar').count(), 0, 'sem cartões, sem linha de Relembrar');
@@ -81,10 +81,10 @@ test('editais: os blocos somam, os assuntos em comum são os mesmos e o painel t
   // um capítulo de assunto em comum conta nos dois editais
   await p.evaluate(() => { concluirCapitulo('anpd-lgpd-01'); salvar(); jogoConferir({ silencioso: true }); irPara('edital'); });
   const an = await p.locator('#view').innerText();
-  assert.match(an, /Especialista em Regulação de Proteção de Dados\s+1%\s+do edital coberto\s+1 de 119 assuntos concluídos/); assert.match(an, /Prova\s+18 de abr de 2027 \(estimada\)[\s\S]*Até a prova\s+146 dias[\s\S]*Banca\s+Cebraspe/); assert.match(an, /Edital ainda não publicado/);
+  assert.match(an, /Especialista em Regulação de Proteção de Dados\s+1\s+assunto concluído\s+dos 119 do edital · 1% coberto/); assert.match(an, /Prova\s+18 de abr de 2027 \(estimada\)[\s\S]*Até a prova\s+146 dias[\s\S]*Banca\s+Cebraspe/); assert.match(an, /Edital ainda não publicado/);
   await p.click('#ed-conc [data-v="cofen-2027"]'); await p.locator('#view .capa-t', { hasText: 'Analista Técnico' }).waitFor();
   const co = await p.locator('#view').innerText();
-  assert.match(co, /1%\s+do edital coberto\s+1 de 128 assuntos concluídos/); assert.match(co, /Prova\s+28 de fev de 2027[\s\S]*Até a prova\s+97 dias\s+Banca\s+Instituto Quadrix/);
+  assert.match(co, /1\s+assunto concluído\s+dos 128 do edital · 1% coberto/); assert.match(co, /Prova\s+28 de fev de 2027[\s\S]*Até a prova\s+97 dias\s+Banca\s+Instituto Quadrix/);
   assert.match(co, /Datas importantes[\s\S]*11 de jan de 2027\s+Cofen: último dia de inscrição[\s\S]*28 de fev de 2027\s+Cofen: provas objetiva e discursiva/);
   assert.equal(await p.locator('#view .datas-passadas .datas li').count(), 0, 'o edital publicado em 25/11 ainda é futuro em 23/11');
   // as disciplinas vêm na ordem da fila: o que serve aos dois primeiro
@@ -130,7 +130,7 @@ test('edital do CONFEF: Analista de Projetos, blocos que somam, assuntos ligados
   await p.evaluate(() => { concluirCapitulo('anpd-lgpd-02'); salvar(); editalConc = 'confef-2027'; irPara('edital'); });
   await p.locator('#view .capa-t', { hasText: 'Analista de Projetos' }).waitFor();
   const t = await p.locator('#view').innerText();
-  assert.match(t, /1%\s+do edital coberto\s+1 de 85 assuntos concluídos/); assert.match(t, /Prova\s+7 de mar de 2027[\s\S]*Banca\s+Instituto Quadrix/);
+  assert.match(t, /1\s+assunto concluído\s+dos 85 do edital · 1% coberto/); assert.match(t, /Prova\s+7 de mar de 2027[\s\S]*Banca\s+Instituto Quadrix/);
   assert.match(t, /11 de jan de 2027\s+CONFEF: último dia de inscrição[\s\S]*7 de mar de 2027\s+CONFEF: provas objetiva e discursiva \(de manhã\)/);
   // fila até a prova do Cofen: contratos e o resto do Cofen, depois o que é só do CONFEF, e a ANPD pura por último
   const o = ids => p.evaluate(ids => ids.map(id => ordemDoAssunto(topico(id))), ids);
@@ -403,7 +403,7 @@ test('discursiva: temas oficiais e do instrutor, contagem de linhas, rascunho gu
   assert.deepEqual(await p.evaluate(() => DB.redacoes.map(r => [r.id, r.txt.length > 1000, r.env])), [['i-incidente', true, 0]], 'o rascunho fica guardado');
   await p.click('#ds-enviar');
   assert.match(await p.evaluate(() => window.__copiado), /\[Estudo Fácil · discursiva para correção\][\s\S]*id i-incidente[\s\S]*até 30 linhas, 30 pontos[\s\S]*Meu texto \(cerca de 19 linhas\)[\s\S]*Corrija como a banca/);
-  assert.ok(await esperar(() => p.evaluate(() => DB.redacoes[0].env > 0 && /claude\.ai\/project/.test(window.__abriu[0]))), 'o envio abre o Claude');
+  assert.ok(await esperar(() => p.evaluate(() => DB.redacoes[0].env > 0 && /claude\.ai\/code\/project\/chan_\w+\?thread=cmsg_/.test(window.__abriu[0]))), 'o envio abre o Claude');
   // a correção gravada pelo instrutor aparece junto do texto, que continua lá; a tela Instrutor saiu
   await p.evaluate(() => { INSTRUTOR = { 'disc:i-incidente': [{ em: '16/11/2026', r: 'Tópico 1: 6,5 de 7,5. Faltou citar o art. 48.' }] }; render(); });
   assert.match(await p.locator('#view [aria-labelledby="ds-co"]').innerText(), /Faltou citar o art\. 48/); assert.ok((await p.inputValue('#ds-txt')).startsWith('O controlador comunica'));
@@ -561,7 +561,7 @@ test('Relembrar: 5 cartões respondidos já fazem o dia valer; a tela diz quanto
   assert.match(await p.locator('#view').innerText(), new RegExp(`Cartão 1 de 15 nesta rodada · mais ${n - 15} na próxima`));
   for (let i = 0; i < 5; i++) { assert.equal(await p.evaluate(() => !!diaReg().vale), false, 'antes do 5º cartão'); await p.click('#rel-ver'); await p.click('#rel-sim'); await p.locator('#rel-ver').waitFor(); }
   assert.deepEqual(await p.evaluate(() => [diaReg().vale, diaReg().car]), [true, 5]);
-  assert.match(await p.locator('.kf-toast').innerText(), /O dia valeu\. Pode parar quando quiser\./);
+  assert.match(await p.locator('.kf-toast').innerText(), /O dia valeu: pode parar quando quiser\./);
   assert.match(await p.locator('#view').innerText(), /Cartão 6 de 15 nesta rodada/);
   assert.deepEqual(a.erros, []);
   await a.fechar();

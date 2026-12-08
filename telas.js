@@ -37,7 +37,7 @@ const viewHoje = {
     return `${cab('Hoje', `${saudacao()}.`)}
       ${P.length ? (d => KitFacil.ui.faixa({ tipo: 'info', html: `<b>${d.em === 0 ? 'Hoje' : d.em === 1 ? 'Amanhã' : `Em ${d.em} dias`}:</b> ${esc(d.titulo)} (${fmtData(d.ini)}).${P.length > 1 ? ` Há mais ${plural(P.length - 1, 'data', 'datas')} perto.` : ''}`, acao: `<button type="button" class="kf-btn kf-sec" data-act="ver-edital" data-id="${esc(d.c)}">Ver no Edital</button>` }))(P[0]) : ''}
       <section class="folha hoje-folha" aria-label="Dias de estudo e leitura de hoje">
-        <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b>${nd ? `<span class="hf-n">${nd}</span> ${nd === 1 ? 'dia de estudo' : 'dias de estudo'}` : 'Seu primeiro dia de estudo'}</b><small role="status">${estado}</small></span>
+        <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b>${nd ? `<span class="hf-n">${nd}</span> ${nd === 1 ? 'dia de estudo' : 'dias de estudo'}` : 'Primeiro dia de estudo'}</b><small role="status">${estado}</small></span>
           <button type="button" class="btn-ic" data-act="sobre-sequencia" aria-label="Como contam os dias de estudo">${I.questoes}</button></div>
         ${tiraSemana()}
         ${!sem.vazio ? `<p class="hf-semana"><b>Esta semana:</b> ${esc(fraseSemana(sem) || plural(sem.dias, 'dia de estudo', 'dias de estudo'))}.</p>` : ant && !ant.vazio && fraseSemana(ant) ? `<p class="hf-semana"><b>Semana passada:</b> ${esc(fraseSemana(ant))}.</p>` : ''}
@@ -74,7 +74,8 @@ const viewEdital = {
       ${A.length > 1 ? segHTML('ed-conc', A.map(x => [x.id, x.sigla]), c.id, 'Concurso') : ''}
       <section class="folha plano-capa" aria-label="${esc(c.sigla)}">
         <span class="rotulo-mini">${esc(c.orgao || c.sigla)}</span><h2 class="capa-t">${esc(c.cargo || c.sigla)}</h2>
-        <div class="capa-pront"><span class="capa-n"><span class="grifo">${cb.pct}%</span></span><span class="capa-tx"><b>do edital coberto</b><small>${cb.feitos} de ${plural(cb.n, 'assunto concluído', 'assuntos concluídos')}</small></span></div>
+        ${cb.feitos ? `<div class="capa-pront"><span class="capa-n"><span class="grifo">${cb.feitos}</span></span><span class="capa-tx"><b>${cb.feitos === 1 ? 'assunto concluído' : 'assuntos concluídos'}</b><small>dos ${cb.n} do edital · ${cb.pct}% coberto</small></span></div>`
+          : `<div class="capa-pront"><span class="capa-tx"><b>O edital começa no primeiro capítulo</b><small>${cb.n} assuntos, um capítulo de cada vez</small></span></div>`}
         ${barraHTML(cb.pct, `Cobertura: ${cb.pct}%`, 'grifada alta')}
         <dl class="resumo">
           <div><dt>Prova</dt><dd>${c.dataProva ? `${fmtDataAno(c.dataProva)}${c.previsto ? ' (estimada)' : ''}` : 'sem data'}</dd></div>
@@ -169,7 +170,7 @@ const viewMais = {
   html() {
     const A = concursosAtivos(), sem = resumoSemana();
     return `${cab('Mais')}${KitFacil.nav.mais({ linhas: [
-      { id: 'edital', titulo: 'Edital', texto: A.length ? A.map(c => `${c.sigla}: ${cobertura(c).pct}% coberto`).join(' · ') : 'Cobertura, contagem e datas', icone: I.plano },
+      { id: 'edital', titulo: 'Edital', texto: A.some(c => cobertura(c).feitos) ? A.map(c => `${c.sigla}: ${plural(cobertura(c).feitos, 'assunto', 'assuntos')}`).join(' · ') : 'Cobertura, datas e a contagem até cada prova', icone: I.plano },
       ...(jogoLigado() ? [{ id: 'medalhas', titulo: 'Medalhas', texto: (s => `Nível ${s.nivel} · ${s.ganhas.length} de ${s.total} medalhas`)(jogoEstado()), icone: I.medalha }] : []),
       { id: 'semanas', titulo: 'Resumo semanal', texto: sem.vazio ? 'O que você fez em cada semana' : `Esta semana: ${fraseSemana(sem) || plural(sem.dias, 'dia de estudo', 'dias de estudo')}`, icone: I.agenda },
       { id: 'leis', titulo: 'Leis', texto: `${LEIS.length} normas dos editais, na íntegra`, icone: I.lei },

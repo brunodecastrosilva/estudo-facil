@@ -178,7 +178,13 @@ const linkSync = SY.tokenDoLink();
 if (linkSync) try { history.replaceState(null, '', location.pathname + location.search); } catch {}
 render();
 // as apostilas chegam logo depois da primeira pintura: trazem os títulos dos capítulos e os cartões
-Promise.all(APOSTILAS.map(a => apCarregar(a.m))).then(() => { if (!KitFacil.dialogo.aberto() && !['capitulo', 'apostila', 'ajustes'].includes(tab)) render(); });
+Promise.all(APOSTILAS.map(a => apCarregar(a.m))).then(() => { if (!KitFacil.dialogo.aberto() && !['capitulo', 'apostila', 'ajustes'].includes(tab)) render(); leisDaFila(); });
+// a lei seca das próximas leituras vem antes de precisar: se o sinal cair no ônibus, a dose abre do que ficou guardado
+function leisDaFila() {
+  if (!navigator.onLine || (navigator.connection && navigator.connection.saveData)) return;
+  const ids = new Set(fila().slice(0, 4).concat(leiPendente() || []).map(x => { const d = doseDe(x.t); return d && d.lei; }).filter(Boolean));
+  setTimeout(() => ids.forEach(id => leiCarregar(id)), 3000);
+}
 instrutorCarregar().then(() => { if (tab === 'discursiva') render(); });
 SY.iniciar({ token: linkSync, silencioso: true, textoConfirmar: 'Os capítulos concluídos, os cartões e as medalhas deste aparelho se juntam aos da nuvem.' });
 // quem chega pela primeira vez vê a abertura do app, uma vez; as novidades do Kit ficam para as próximas versões

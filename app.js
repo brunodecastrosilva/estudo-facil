@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.20.2';
+const VERSAO = '1.20.3';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -331,7 +331,11 @@ function agendarPintura() { if (pintarPendente) return; pintarPendente = true; r
 window.addEventListener('storage', e => { if (e.key === KEY + 'db') { const b = arrumarBanco(LS.get('db', null)); if (b) { DB = b; fotografar(); VER++; agendarPintura(); } } });
 
 /* ---------- Kit Fácil: avaliação, sobre, cópia de segurança, tema e sincronização ---------- */
-const NOVIDADES = [{ versao: '1.20.2', itens: ['Os botões de escolha lado a lado ficaram mais altos (44 px), mais fáceis de acertar com o dedo.'] }, { versao: '1.20.1', itens: [
+const NOVIDADES = [{ versao: '1.20.3', itens: [
+  'Relembrar: tocou errado? O aviso traz Desfazer.',
+  'Edital: o destaque é o que você já concluiu, não a porcentagem.',
+  'Discursiva: Enviar ao instrutor abre a conversa do Estudo Fácil.',
+] }, { versao: '1.20.2', itens: ['Os botões de escolha lado a lado ficaram mais altos (44 px), mais fáceis de acertar com o dedo.'] }, { versao: '1.20.1', itens: [
   'A festa do dia mostra os seus dias de estudo, e os níveis não comparam mais você com outros candidatos.',
   'Desfazer um capítulo desfaz também a medalha e os pontos que ele tinha dado.',
 ] }, { versao: '1.20.0', itens: [

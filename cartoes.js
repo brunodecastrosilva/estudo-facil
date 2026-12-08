@@ -98,12 +98,28 @@ const viewRelembrar = {
   },
 };
 
+/* desfazer a resposta: no ônibus, o dedo erra. A foto leva o cartão, o capítulo, o dia, as medalhas e a rodada */
+function relFoto(id) {
+  const c = idx().cart.get(id), t = c && topico(c.t), h = hojeISO();
+  return JSON.stringify({ id, c, volta: t ? t.volta || 0 : 0, h, d: idx().diaReg.get(h) || null, m: DB.marcos.map(x => x.id), rel: { ...REL, lista: [...REL.lista] } });
+}
+function relDesfazer(foto) {
+  const o = JSON.parse(foto), c = idx().cart.get(o.id); if (!c || !o.c) return;
+  for (const k of Object.keys(c)) delete c[k]; Object.assign(c, o.c);
+  const t = topico(c.t); if (t) t.volta = o.volta;
+  DB.dias = DB.dias.filter(d => d.id !== o.h); if (o.d) DB.dias.push(o.d);
+  const ja = new Set(o.m); DB.marcos = DB.marcos.filter(x => ja.has(x.id) || !String(x.id).startsWith('m:'));
+  if (festaAberta) return;
+  REL = o.rel; REL.antes = jogoEstado(); salvar(); if (tab === 'relembrar') { window.scrollTo({ top: 0 }); relFoco(); }
+}
+const relAvisoDesfazer = (foto, msg) => setTimeout(() => { if (!festaAberta) avisar(msg, { label: 'Desfazer', run: () => relDesfazer(foto) }); }, 0);
+
 const ACOES_REL = {
   'rel-comecar': () => { relIniciar(); render(); window.scrollTo({ top: 0 }); relFoco(); },
   'rel-ver': () => { if (!REL || REL.fase !== 'frente') return; REL.fase = 'verso'; render(); requestAnimationFrame(() => { const e = $('#rel-resp'); if (e) try { e.focus({ preventScroll: true }); } catch {} }); },
-  'rel-sim': () => { if (!REL || REL.fase !== 'verso') return; responderCartao(REL.lista[REL.i], true); REL.ok++; relSeguir(); window.scrollTo({ top: 0 }); relFoco(); },
+  'rel-sim': () => { if (!REL || REL.fase !== 'verso') return; const foto = relFoto(REL.lista[REL.i]), v0 = !!REL.valeu; responderCartao(REL.lista[REL.i], true); REL.ok++; relSeguir(); window.scrollTo({ top: 0 }); relFoco(); relAvisoDesfazer(foto, !v0 && REL && REL.valeu && REL.fase !== 'fim' ? 'Lembrei. O dia valeu: pode parar quando quiser.' : 'Lembrei.'); },
   // não lembrou: o app abre na hora só o trecho do capítulo que responde
-  'rel-nao': () => { if (!REL || REL.fase !== 'verso') return; const r = responderCartao(REL.lista[REL.i], false); REL.no++; REL.voltou = !!(r && r.voltou); REL.fase = 'trecho'; salvar();
+  'rel-nao': () => { if (!REL || REL.fase !== 'verso') return; const foto = relFoto(REL.lista[REL.i]), r = responderCartao(REL.lista[REL.i], false); relAvisoDesfazer(foto, 'Volta amanhã.'); REL.no++; REL.voltou = !!(r && r.voltou); REL.fase = 'trecho'; salvar();
     requestAnimationFrame(() => requestAnimationFrame(() => { const e = $('#rel-tr-t'); if (e) e.scrollIntoView({ block: 'start', behavior: semMovimento() ? 'auto' : 'smooth' }); })); },
   'rel-seguir': () => { if (!REL || REL.fase !== 'trecho') return; relSeguir(); window.scrollTo({ top: 0 }); relFoco(); },
 };

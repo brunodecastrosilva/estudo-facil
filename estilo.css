@@ -322,7 +322,11 @@ body.kf-com-guia .festa{bottom:var(--kf-pe)}
 .disc-top li:first-child{border-top:0}
 .disc-top li::before{content:counter(d);position:absolute;left:0;top:9px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--pen-soft);font-size:12.5px;font-weight:700}
 .disc-top b{flex:none;font-size:13.5px;color:var(--muted)}
-.disc-txt{min-height:300px;line-height:1.6;resize:vertical}
+/* com o teclado aberto o campo inteiro cabe na tela (8 linhas, perto de 210 px); cresce puxando o canto */
+.disc-txt{min-height:13.5em;line-height:1.6;resize:vertical}
+/* Kit 0.9.3: o botão em forma de link tem 40 px; aqui, 44 (Anexos, Art. 16; proposta para o Kit no README) */
+.kf-btn.kf-link{min-height:44px}
+.fonte-lei{display:inline-flex;align-items:center;min-height:44px}
 .apoio-secoes ol.lista-simples{display:flex;flex-direction:column;gap:8px;padding-left:20px;list-style:decimal;font-size:15px}
 .apoio-secoes details > p{font-size:15px}
 @media (max-width:359px){

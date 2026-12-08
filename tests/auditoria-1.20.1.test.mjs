@@ -93,3 +93,33 @@ test('Relembrar: a resposta e o trecho crescem com o relógio do Kit; cada cart�
   assert.ok(await p.evaluate(() => document.querySelector('#view').getAnimations().length > 0), 'o cartão seguinte entra com movimento');
   await a.fechar();
 });
+
+/* 1.20.3 · as melhorias que ficaram da auditoria */
+test('Relembrar: o toque errado se desfaz, e o cartão volta para a resposta', async () => {
+  const a = await abrir(), p = a.page; await pronto(p);
+  await p.evaluate(() => { concluirCapitulo('anpd-lgpd-01'); for (const c of DB.cartoes) c.due = hojeISO(); salvar(); irPara('relembrar'); });
+  await p.locator('#rel-ver').click(); await p.locator('#rel-sim').waitFor();
+  const antes = await p.evaluate(() => JSON.stringify(idx().cart.get(REL.lista[0])));
+  await p.click('#rel-sim'); await p.locator('.kf-toast').getByRole('button', { name: 'Desfazer' }).click(); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => ({ i: REL.i, fase: REL.fase, ok: REL.ok, c: JSON.stringify(idx().cart.get(REL.lista[0])), car: (idx().diaReg.get(hojeISO()) || {}).car }));
+  assert.deepEqual([r.i, r.fase, r.ok, r.c], [0, 'verso', 0, antes]);
+  assert.equal(await p.locator('#rel-sim').count(), 1, 'os botões voltam');
+  await a.fechar();
+});
+
+test('Edital destaca o que foi feito; sem nada concluído, não mostra 0%', async () => {
+  const a = await abrir(), p = a.page; await pronto(p);
+  await p.evaluate(() => { editalConc = 'cofen-2027'; irPara('edital'); });
+  const t = await p.locator('#view .plano-capa').innerText();
+  assert.match(t, /O edital começa no primeiro capítulo/); assert.doesNotMatch(t, /0%|0 de/);
+  await a.fechar();
+});
+
+test('Discursiva vai para a conversa do Estudo Fácil no Integrador; alvos de 44 px nos links', async () => {
+  const a = await abrir(), p = a.page; await pronto(p);
+  assert.match(await p.evaluate(() => URL_CLAUDE), /^https:\/\/claude\.ai\/code\/project\/chan_[\w]+\?thread=cmsg_[\w]+$/);
+  await p.evaluate(() => { redId = 'antt24-sandbox'; irPara('discursiva'); document.querySelector('#view details').open = true; });
+  const h = await p.evaluate(() => [...document.querySelectorAll('#view .kf-btn.kf-link')].map(b => Math.round(b.getBoundingClientRect().height)));
+  assert.ok(h.length && h.every(x => x >= 44), h.join(','));
+  await a.fechar();
+});

@@ -1,10 +1,11 @@
 /* Estudo Fácil · treino da prova discursiva e a ponte com o instrutor (Claude).
-   A correção não usa API: o app copia o texto, a pessoa cola na conversa do Claude (Projeto Estudo Fácil) e o instrutor
+   A correção não usa API: o app copia o texto, a pessoa cola na conversa do Claude (a conversa do Estudo Fácil no projeto Integrador) e o instrutor
    grava a correção em instrutor/respostas.json (chave disc:<tema>), que o app lê ao abrir e mostra junto do tema.
    O arquivo é público: não entra nele nada pessoal. */
 "use strict";
 const CDN = 'https://cdn.cebraspe.org.br/concursos/';
-const URL_CLAUDE = 'https://claude.ai/project/01a13276-3f92-72f9-bcdd-060873067561';
+// a conversa do Estudo Fácil no Integrador (desde 08/12/2026, uma conversa por app; o Projeto próprio do app saiu)
+const URL_CLAUDE = 'https://claude.ai/code/project/chan_01XwwhcyEXvMcobFEcbRCvFP?thread=cmsg_01XwwhcyEXvMcobFEcbRCvFPWyVssYLFqwTzjnCp7morCg';
 let INSTRUTOR = LS.get('instrutor', {}) || {};
 async function instrutorCarregar() {
   try { const r = await fetch('instrutor/respostas.json', { cache: 'no-cache' }); if (!r.ok) return; const o = await r.json(); if (o && typeof o === 'object') { INSTRUTOR = o; LS.set('instrutor', o); } } catch {}
@@ -72,7 +73,7 @@ const viewDiscursiva = {
       <section class="card" aria-labelledby="ds-tp"><h2 class="sec-t" id="ds-tp">O que desenvolver</h2><ol class="disc-top">${d.topicos.map(([t, v]) => `<li><span>${esc(t)}</span>${v ? `<b>${nBR(v)} pts</b>` : ''}</li>`).join('')}</ol>
         <p class="apoio">${soma(d.topicos, t => t[1]) ? `Apresentação e estrutura do texto: ${nBR(Math.round((d.pontos - soma(d.topicos, t => t[1])) * 100) / 100)} ${d.pontos - soma(d.topicos, t => t[1]) === 1 ? 'ponto' : 'pontos'}.` : 'A banca não divulgou os pontos por tópico; apresentação e estrutura valem 4 pontos.'}</p></section>
       <section class="card" aria-labelledby="ds-tx"><h2 class="sec-t" id="ds-tx">Seu texto</h2>
-        <div class="kf-campo"><label class="kf-rotulo" for="ds-txt">Escreva aqui</label><textarea id="ds-txt" class="kf-entrada disc-txt" rows="14" maxlength="12000" spellcheck="true">${esc(txt)}</textarea></div>
+        <div class="kf-campo"><label class="kf-rotulo" for="ds-txt">Escreva aqui</label><textarea id="ds-txt" class="kf-entrada disc-txt" rows="8" maxlength="12000" spellcheck="true">${esc(txt)}</textarea></div>
         <p class="apoio" id="ds-cont" role="status">${contagemDisc(L, d)}</p>
         <button type="button" class="kf-btn kf-pri bloco" id="ds-enviar">Enviar ao instrutor</button>
         ${r && r.env ? `<p class="apoio">Enviada em ${fmtData(iso(new Date(r.env)))}. A correção aparece aqui quando o instrutor gravar.</p>` : ''}</section>
@@ -92,7 +93,7 @@ const viewDiscursiva = {
       const txt = ['[Estudo Fácil · discursiva para correção]', `Tema (${d.oficial ? `${d.org} ${d.ano}, oficial` : 'do instrutor'}; id ${d.id}): ${d.tema}`, `${d.tipo}, até ${d.linhas} linhas, ${d.pontos} pontos. Tópicos: ${d.topicos.map(([t, p], i) => `${i + 1}) ${t}${p ? ` [${p}]` : ''}`).join(' ')}`, `Meu texto (cerca de ${L.linhas} linhas):\n${ta.value.trim()}`, 'Corrija como a banca, no tom das Regras do Estudo Fácil: comece pelo que o texto já faz bem, dê a nota por tópico, mostre o que somaria pontos e os ajustes de português, e feche com a nota final e um próximo passo. Grave a correção no app.'].join('\n\n');
       const ok = await copiarTexto(txt);
       if (ok) { const r = redacaoDe(d.id); r.env = agora(); salvar({ quieto: true }); window.open(URL_CLAUDE, '_blank', 'noopener'); }
-      avisar(ok ? 'Texto copiado. Cole no Claude e envie.' : 'Não deu para copiar. Tente de novo.');
+      avisar(ok ? 'Texto copiado. Cole na conversa do Estudo Fácil e envie.' : 'Não deu para copiar. Tente de novo.');
     });
   },
 };

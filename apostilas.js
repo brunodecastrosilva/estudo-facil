@@ -233,7 +233,7 @@ const viewDose = {
         ${KitFacil.ui.fato({ marcado: !!t.lei, marcar: 'Marcar lei como lida', desmarcar: 'Desmarcar lei lida', attrs: `data-act="dose-lida" id="dose-lida"` })}
         ${px && px.t !== doseId ? `<button type="button" class="kf-btn kf-comecar bloco" data-act="estudar-proximo">${I.play}${px.tipo === 'lei' ? 'Próxima lei seca' : 'Próxima leitura'}</button>` : ''}
         <button type="button" class="kf-btn kf-link" data-act="dose-inteira">Abrir a lei inteira</button></section>
-      <p class="apoio">Texto compilado do Planalto, copiado em ${esc(tx.lido.split('-').reverse().join('/'))}, sem alteração. <a href="${esc(tx.fonte)}" target="_blank" rel="noopener noreferrer">Conferir no site oficial<span class="kf-so-leitor"> (abre em outra aba)</span></a></p>`;
+      <p class="apoio">Texto compilado do Planalto, copiado em ${esc(tx.lido.split('-').reverse().join('/'))}, sem alteração. <a class="fonte-lei" href="${esc(tx.fonte)}" target="_blank" rel="noopener noreferrer">Conferir no site oficial<span class="kf-so-leitor"> (abre em outra aba)</span></a></p>`;
   },  ligar(v) { ligarLetra(v); requestAnimationFrame(progAtualizar); },
 };
 

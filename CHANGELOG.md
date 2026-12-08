@@ -3,6 +3,19 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.20.3 · 2026-12-08
+
+O que ficou da auditoria de 1.20.1:
+
+- **Relembrar:** tocou em Lembrei ou Ainda não sem querer? O aviso traz Desfazer, e o cartão volta para a resposta, com o dia e as medalhas como estavam.
+- **Edital:** o destaque é o que você já fez ("2 assuntos concluídos, dos 128 do edital"), não a porcentagem. Sem nada concluído, a capa diz que o edital começa no primeiro capítulo, em vez de mostrar 0%. Em Mais, o Edital mostra os assuntos concluídos de cada concurso.
+- **Discursiva:** "Enviar ao instrutor" abre a conversa do Estudo Fácil no projeto Integrador (antes, o Projeto antigo do app). O campo do texto tem 8 linhas e cabe na tela com o teclado aberto; cresce puxando o canto.
+- **Sem internet:** a lei seca das próximas leituras é trazida logo depois de o app abrir, e fica guardada para quando o sinal cair.
+- **Alvos de toque:** os botões em forma de link e o "Conferir no site oficial" das leis têm 44 px de altura.
+- **Fonte:** se a fonte demorar a chegar, o app fica com a do aparelho, em vez de trocar de letra no meio da leitura.
+- **Hoje:** "Primeiro dia de estudo", numa linha.
+- **Testes pulados nesta versão:** os testes do Kit (a pasta `comum/` não mudou) e o leitor de PDF (nada mudou nele).
+
 ## 1.20.2 · 2026-12-08
 
 Kit Fácil 0.9.3 e Código 0.15.2, vindos da auditoria do Guitarra Fácil (pedido do Bruno: "Corrija os 3 pontos"):

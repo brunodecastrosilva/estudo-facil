@@ -179,6 +179,8 @@ mostrar. O arquivo é público: não entra nome, e-mail nem nada pessoal.
 | **Sem guia (desde a 1.3.0, provisória)** | Decisão do Bruno em 16/11/2026: na fase fechada o guia deixa o app extenso e não ajuda quem é o único usuário. Exceção ao Código, Arts. 77 a 80. Volta, refeito, quando o app for aberto ao público. Registrada no Painel do Integrador |
 | **Desenho "estudo no ônibus" (desde a 1.15.0):** a barra de baixo é Hoje, Apostilas, Estudar (a leitura sugerida), Relembrar e Mais; não há cadastro de editais nem de disciplinas; as guias próprias dos Ajustes são Rotina e Medalhas e apresentação | Escopo fechado com o Bruno em 26/11/2026; as Regras do Estudo Fácil, Arts. 6º a 10, já trazem esse desenho |
 
+**Peça do Kit sobreposta** (Código, Art. 14, § 2º): o botão em forma de link (`.kf-btn.kf-link`) tem 44 px de altura em `estilo.css`, porque o do Kit 0.9.3 tem 40 px, abaixo do alvo mínimo (Anexos, Art. 16). Proposta para o Kit.
+
 **Peças próprias do app** (não substituem peça do Kit; Código, Art. 72, § 4º): a medalha em 3D (`jogo.js`) e a festa do
 dia, que é uma tela cheia de marca (Art. 68, § 4º).
 
