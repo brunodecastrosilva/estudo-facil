@@ -3,6 +3,13 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.20.2 · 2026-12-08
+
+Kit Fácil 0.9.3 e Código 0.15.2, vindos da auditoria do Guitarra Fácil (pedido do Bruno: "Corrija os 3 pontos"):
+
+- **Segmentos com 44 px de altura** (eram 40 px; o Código pede 44 px de alvo de toque). Muda em todas as telas que têm botões de escolha lado a lado.
+- O Código e os Anexos só mudam no que é do Guitarra Fácil (fim do "em espera" e a cor de começar dele).
+
 ## 1.20.1 · 2026-12-08
 
 Auditoria do banco de prompts (G-1 a G-11). O que estava errado foi corrigido na causa:
