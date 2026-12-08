@@ -7,17 +7,18 @@
 const jogoLigado = () => cfg().jogo !== false;
 const vibrar = p => { if (cfg().vibra !== false) KitFacil.jogo.vibrar(p); };
 
-/* ---------- níveis ---------- */
+/* ---------- níveis ----------
+   Os nomes falam do caminho de quem estuda, nunca de comparação com outros candidatos (Regras, Art. 13). */
 const NIVEIS = [
   { nome: 'Primeira página', xp: 0 },
   { nome: 'Caderno aberto', xp: 100 },
   { nome: 'Ritmo firme', xp: 300 },
   { nome: 'Mente afiada', xp: 700 },
   { nome: 'Fera do edital', xp: 1300 },
-  { nome: 'Acima da média', xp: 2200 },
-  { nome: 'Nota de corte', xp: 3500 },
-  { nome: 'Entre os classificados', xp: 5200 },
-  { nome: 'Nome na lista', xp: 7500 },
+  { nome: 'Marca-texto gasto', xp: 2200 },
+  { nome: 'Edital grifado', xp: 3500 },
+  { nome: 'Na ponta da língua', xp: 5200 },
+  { nome: 'Caderno de ouro', xp: 7500 },
   { nome: 'Lenda do concurso', xp: 10500 },
 ];
 
@@ -52,7 +53,7 @@ const MED_IC = {
 const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'], nBR = n => n.toLocaleString('pt-BR');
 const SERIES = [
   { id: 'seq', nome: 'Chama', fam: 'constancia', ic: 'chama', k: 'recorde', alvos: [3, 5, 10, 20, 40, 60, 100], como: n => `Estude ${n} dias seguidos.` },
-  { id: 'dia', nome: 'Presença', fam: 'constancia', ic: 'calendario', k: 'dias', alvos: [1, 10, 25, 50, 100], como: n => n === 1 ? 'Faça um dia valer: um capítulo concluído ou a revisão.' : `Faça ${n} dias valerem.` },
+  { id: 'dia', nome: 'Presença', fam: 'constancia', ic: 'calendario', k: 'dias', alvos: [1, 10, 25, 50, 100], como: n => n === 1 ? `Faça um dia valer: um capítulo concluído ou ${CARTOES_DO_DIA} cartões.` : `Faça ${n} dias valerem.` },
   { id: 'cap', nome: 'Capítulo', fam: 'capitulos', ic: 'livro', k: 'caps', alvos: [1, 5, 10, 25, 50, 100, 150], como: n => n === 1 ? 'Conclua o seu primeiro capítulo.' : `Conclua ${n} capítulos.` },
   { id: 'mem', nome: 'Memória', fam: 'memoria', ic: 'cartas', k: 'lembrados', alvos: [10, 50, 100, 250, 500, 1000], como: n => `Lembre ${nBR(n)} conceitos nos cartões.` },
   { id: 'df', nome: 'Disciplina fechada', fam: 'disciplinas', ic: 'trofeu', k: 'discFechadas', alvos: [1, 2, 4, 8], como: n => n === 1 ? 'Conclua todos os capítulos de uma disciplina.' : `Conclua todos os capítulos de ${n} disciplinas.` },
@@ -276,7 +277,7 @@ function medalhaFicha(m) {
 const seloNivelHTML = (s, grande) => `<span class="selo-nivel ${grande ? 'grande' : ''}" aria-hidden="true"><span class="selo-n">${s.nivel}</span><span class="selo-t">nível</span></span>`;
 function nivelHTML(s) {
   return `<span class="nivel-tx"><b>${esc(s.nivelNome)}</b>
-    ${s.prox ? `<span class="barra" role="img" aria-label="${s.prox.pct}% do caminho até ${esc(s.prox.nome)}"><i style="width:${Math.max(4, s.prox.pct)}%"></i></span><small>Faltam ${s.prox.falta.toLocaleString('pt-BR')} pontos para ${esc(s.prox.nome)}</small>`
+    ${s.prox ? `<span class="barra" role="img" aria-label="${s.prox.pct}% do caminho até ${esc(s.prox.nome)}"><i style="width:${Math.max(4, s.prox.pct)}%"></i></span><small>${s.prox.falta.toLocaleString('pt-BR')} pontos até ${esc(s.prox.nome)}</small>`
       : `<span class="barra cheia" role="img" aria-label="Nível máximo"><i style="width:100%"></i></span><small>Nível máximo · ${s.xp.toLocaleString('pt-BR')} pontos</small>`}</span>`;
 }
 // a chama da sequência: um desenho (não é ícone de traço), acesa quando o dia já foi cumprido
@@ -293,10 +294,11 @@ function chamaHTML(acesa, cls = '') {
 let festaAberta = false;
 function festa(antes, { rotulo = '', linhas = [], aoFechar } = {}) {
   const raiz = $('#festa'); if (!raiz || !jogoLigado()) { aoFechar && aoFechar(); return false; }
-  const S = sequencia(), novas = jogoConferir({ silencioso: true }), s2 = jogoEstado();
+  const novas = jogoConferir({ silencioso: true }), s2 = jogoEstado();
   const ganho = Math.max(0, s2.xp - antes.xp), subiu = s2.nivel > antes.nivel;
   const de = antes.prox ? antes.prox.pct : 100, para = subiu ? 100 : (s2.prox ? s2.prox.pct : 100);
-  const titulo = S.n > 1 ? `${S.n} dias seguidos!` : 'O dia valeu!';
+  // o título conta os dias de estudo, a conta que só sobe; a sequência não aparece na tela (Regras, Art. 13, V)
+  const nd = totais().dias, titulo = nd > 1 ? `${nd} dias de estudo!` : 'O dia valeu!';
   festaAberta = true;
   raiz.innerHTML = `<div class="festa" data-kf-tela-cheia role="dialog" aria-modal="true" aria-labelledby="festa-t"><div class="festa-in">
       <div class="festa-arte" aria-hidden="true">${chamaHTML(true, 'festa-chama')}</div>
@@ -304,7 +306,7 @@ function festa(antes, { rotulo = '', linhas = [], aoFechar } = {}) {
       <p class="festa-sub">${esc(rotulo)}</p>
       <p class="festa-pts"><span class="festa-mais" id="festa-pts">+${ganho}</span> <span>pontos</span></p>
       ${linhas.length ? `<dl class="resumo festa-res">${linhas.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}
-      <div class="festa-nivel">${seloNivelHTML(s2)}<span class="nivel-tx"><b>${subiu ? `Nível ${s2.nivel}: ${esc(s2.nivelNome)}` : esc(s2.nivelNome)}</b><span class="barra"><i id="festa-barra" style="width:${Math.max(4, de)}%"></i></span><small>${s2.prox ? `Faltam ${s2.prox.falta.toLocaleString('pt-BR')} pontos para ${esc(s2.prox.nome)}` : 'Nível máximo'}</small></span></div>
+      <div class="festa-nivel">${seloNivelHTML(s2)}<span class="nivel-tx"><b>${subiu ? `Nível ${s2.nivel}: ${esc(s2.nivelNome)}` : esc(s2.nivelNome)}</b><span class="barra"><i id="festa-barra" style="width:${Math.max(4, de)}%"></i></span><small>${s2.prox ? `${s2.prox.falta.toLocaleString('pt-BR')} pontos até ${esc(s2.prox.nome)}` : 'Nível máximo'}</small></span></div>
       ${novas.length ? `<div class="festa-meds">${novas.map((m, i) => `<span class="festa-med" style="--i:${i}">${medalhaSVG(m)}<small>${esc(m.nome)}</small></span>`).join('')}</div>` : ''}
       <div class="festa-acoes"><button type="button" class="kf-btn kf-comecar bloco" id="festa-ok">Continuar</button></div>
     </div></div>`;

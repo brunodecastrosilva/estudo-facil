@@ -54,8 +54,8 @@ test('abre sem erros em celular, tablet e computador, sem rolagem lateral, com o
 test('Hoje limpo: sequência, semana, uma leitura e um botão; sem relógio, porcentagem ou contagem regressiva', async () => {
   const a = await abrir(), p = a.page; await p.locator('#view .hoje-folha').waitFor(); await pronto(p); await p.evaluate(() => render());
   const t = await p.locator('#view').innerText();
-  assert.match(t, /0 dias de estudo/); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
-  assert.doesNotMatch(t, /%|Faltam \d+ dias|\d\d:\d\d|pontos|Nível/, 'a tela Hoje não mostra relógio, porcentagem, contagem regressiva nem pontos');
+  assert.match(t, /Seu primeiro dia de estudo/); assert.doesNotMatch(t, /\b0 dias/, 'no primeiro dia, nada de contagem zerada'); assert.match(t, /Um capítulo concluído ou 5 cartões fazem o dia valer\./); assert.match(t, /Próxima leitura\s+Para quem a lei vale e para quem não vale \(arts\. 1º a 4º\)\s+Capítulo 1 de 19 · LGPD/);
+  assert.doesNotMatch(t, /%|Faltam|\d+ dias até|\d\d:\d\d|pontos|Nível/, 'a tela Hoje não mostra relógio, porcentagem, contagem regressiva nem pontos');
   assert.equal(await p.locator('#view .kf-btn').count(), 1, 'um botão só'); assert.equal((await p.locator('#hoje-estudar').innerText()).trim(), 'Ler agora');
   assert.equal(await p.locator('#view .semana .dia').count(), 7); assert.equal(await p.locator('#hoje-relembrar').count(), 0, 'sem cartões, sem linha de Relembrar');
   assert.equal(await p.locator('#view .kf-faixa').count(), 0, 'nenhuma data perto');
@@ -77,14 +77,14 @@ test('editais: os blocos somam, os assuntos em comum são os mesmos e o painel t
       comum: [...C].filter(x => A.has(x)).length, lgpd: co.disc.find(d => d.m === 'anpd-lgpd').topicos.length, cb: [cobertura(an), cobertura(co)], ct: [contagem(an), contagem(co)] }; });
   assert.deepEqual(r.an, [[50, 50], [70, 70]]); assert.deepEqual(r.co, [[40, 40], [30, 30], [50, 50]]); assert.equal(r.comum, 46); assert.equal(r.lgpd, 19);
   assert.deepEqual(r.cb, [{ n: 119, feitos: 0, pct: 0 }, { n: 128, feitos: 0, pct: 0 }]);
-  assert.deepEqual(r.ct, [{ n: 146, texto: 'Faltam 146 dias', estimada: true }, { n: 97, texto: 'Faltam 97 dias', estimada: false }]);
+  assert.deepEqual(r.ct, [{ n: 146, texto: '146 dias', estimada: true }, { n: 97, texto: '97 dias', estimada: false }]);
   // um capítulo de assunto em comum conta nos dois editais
   await p.evaluate(() => { concluirCapitulo('anpd-lgpd-01'); salvar(); jogoConferir({ silencioso: true }); irPara('edital'); });
   const an = await p.locator('#view').innerText();
-  assert.match(an, /Especialista em Regulação de Proteção de Dados\s+1%\s+do edital coberto\s+1 de 119 assuntos concluídos/); assert.match(an, /Prova\s+18 de abr de 2027 \(estimada\)[\s\S]*Contagem\s+Faltam 146 dias[\s\S]*Banca\s+Cebraspe/); assert.match(an, /Edital ainda não publicado/);
+  assert.match(an, /Especialista em Regulação de Proteção de Dados\s+1%\s+do edital coberto\s+1 de 119 assuntos concluídos/); assert.match(an, /Prova\s+18 de abr de 2027 \(estimada\)[\s\S]*Até a prova\s+146 dias[\s\S]*Banca\s+Cebraspe/); assert.match(an, /Edital ainda não publicado/);
   await p.click('#ed-conc [data-v="cofen-2027"]'); await p.locator('#view .capa-t', { hasText: 'Analista Técnico' }).waitFor();
   const co = await p.locator('#view').innerText();
-  assert.match(co, /1%\s+do edital coberto\s+1 de 128 assuntos concluídos/); assert.match(co, /Prova\s+28 de fev de 2027[\s\S]*Contagem\s+Faltam 97 dias\s+Banca\s+Instituto Quadrix/);
+  assert.match(co, /1%\s+do edital coberto\s+1 de 128 assuntos concluídos/); assert.match(co, /Prova\s+28 de fev de 2027[\s\S]*Até a prova\s+97 dias\s+Banca\s+Instituto Quadrix/);
   assert.match(co, /Datas importantes[\s\S]*11 de jan de 2027\s+Cofen: último dia de inscrição[\s\S]*28 de fev de 2027\s+Cofen: provas objetiva e discursiva/);
   assert.equal(await p.locator('#view .datas-passadas .datas li').count(), 0, 'o edital publicado em 25/11 ainda é futuro em 23/11');
   // as disciplinas vêm na ordem da fila: o que serve aos dois primeiro
@@ -503,7 +503,7 @@ test('abertura: quatro telas, uma vez só; o cartão de exemplo vira; quem diz o
   const a = await abrir({ antes: () => { window.EF_TESTE_ABERTURA = true; } }), p = a.page;
   await p.locator('.kf-abertura').waitFor();
   assert.equal(await p.locator('.kf-ab-pontos i').count(), 4); assert.match(await p.locator('.kf-ab-t').innerText(), /Estudar no caminho, do jeito fácil/);
-  await p.click('#kf-ab-prox'); assert.match(await p.locator('.kf-ab-p').innerText(), /um capítulo concluído ou com a revisão dos cartões\. Sábado e domingo são livres/);
+  await p.click('#kf-ab-prox'); assert.match(await p.locator('.kf-ab-p').innerText(), /um capítulo concluído ou com 5 cartões\. Sábado e domingo são livres/);
   await p.click('#kf-ab-prox'); await p.click('[data-ab-virar]'); assert.match(await p.locator('.ab-cartao .rel-v').innerText(), /O controlador decide/);
   await p.click('#kf-ab-prox'); await p.locator('#ab-eu').waitFor();
   assert.equal(await p.locator('#kf-ab-pular').isVisible(), false, 'a última tela não tem Pular');

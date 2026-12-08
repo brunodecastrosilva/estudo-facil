@@ -135,7 +135,7 @@ const viewApostilas = {
       <ul class="card lista">${APOSTILAS.filter(a => materia(a.m)).map(a => { const T = a.ids.map(topico).filter(Boolean), n = T.filter(t => t.teoria).length;
         return `<li><button type="button" class="lin" data-act="abrir-apostila" data-id="${esc(a.m)}"><span class="lin-ic">${I.livro}</span><span class="lin-tx"><b>${esc(a.titulo)}</b><small>${n} de ${plural(T.length, 'capítulo concluído', 'capítulos concluídos')}</small>${barraHTML(pct(n, T.length), `${n} de ${T.length} capítulos concluídos`, 'grifada fina')}</span>${I.seta}</button></li>`; }).join('')}</ul>
       ${semAp.length ? `<section aria-labelledby="ap-fila"><div class="sec-cab"><h2 class="sub-t" id="ap-fila">Ainda sem apostila</h2><span class="apoio">${semAp.length}</span></div>
-        <p class="apoio">Chegam uma disciplina por vez, nesta ordem: primeiro o que serve aos dois concursos.</p>
+        <p class="apoio">Chegam uma disciplina por vez, nesta ordem: primeiro o que serve a mais de um concurso.</p>
         <ol class="card ap-fila">${semAp.map(m => `<li>${esc(m.nome)}</li>`).join('')}</ol></section>` : ''}`;
   },
 };

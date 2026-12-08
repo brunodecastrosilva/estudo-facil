@@ -2,7 +2,7 @@
    As telas ficam em telas.js; as apostilas e a leitura, em apostilas.js; os cartões, em cartoes.js; níveis e medalhas,
    em jogo.js; moldura, Ajustes e abertura, em casca.js. Os editais da biblioteca ficam em editais.js. */
 "use strict";
-const VERSAO = '1.20.0';
+const VERSAO = '1.20.1';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -161,7 +161,8 @@ function coberturaDisc(d) { const T = d.topicos.map(topico).filter(Boolean), fei
 function contagem(c) {
   if (!c || !c.dataProva) return null;
   const n = entreDias(hojeISO(), c.dataProva);
-  return { n, texto: n > 1 ? `Faltam ${n} dias` : n === 1 ? 'Falta 1 dia' : n === 0 ? 'A prova é hoje' : 'Prova feita', estimada: !!c.previsto };
+  // o que vem pela frente, sem "faltam" (Regras, Art. 13)
+  return { n, texto: n > 1 ? `${n} dias` : n === 1 ? 'Amanhã' : n === 0 ? 'É hoje' : 'Prova feita', estimada: !!c.previsto };
 }
 // datas que pedem ação e caem nos próximos dias (a data de prova estimada de edital ainda não publicado fica de fora)
 // datas que pedem uma ação e que ele já resolveu (ex.: a inscrição): ficam nos ajustes do app, que sincronizam
@@ -173,7 +174,7 @@ function datasPerto(dias = 7) {
 }
 
 /* ---------- o dia e a sequência ----------
-   O dia vale com um capítulo concluído ou com a revisão dos cartões. Dia fora da rotina (sábado e domingo, de fábrica) é
+   O dia vale com um capítulo concluído ou com 5 cartões respondidos (ou todos os do dia, se forem menos). Dia fora da rotina (sábado e domingo, de fábrica) é
    neutro: se houver estudo, soma; se não houver, não quebra. A cada 7 dias seguidos o app guarda uma folga (até 2): se
    você faltar num dia de rotina, ela é gasta sozinha e a sequência continua. */
 function diaReg(d = hojeISO()) { let r = idx().diaReg.get(d); if (!r) { r = { id: d, cap: 0, car: 0, lei: 0, vale: false }; DB.dias.push(r); VER++; } return r; }
@@ -213,12 +214,15 @@ const fraseSemana = r => [r.cap ? plural(r.cap, 'capítulo', 'capítulos') : '',
 /* ---------- capítulos ----------
    A unidade de estudo é o capítulo concluído: "Entendi" ou "Quero reler depois". Concluir ativa os cartões do capítulo
    (voltam a partir do dia seguinte), faz o dia valer e tira o capítulo da fila. */
-const fotoAssunto = tId => JSON.stringify({ t: topico(tId), c: cartoesDe(tId), d: idx().diaReg.get(hojeISO()) || null });
+// a foto guarda o dia em que foi tirada e as medalhas que já havia: desfazer depois da meia-noite volta o dia certo, e a
+// medalha que o toque desfeito deu sai junto (ela não tem mais o que a sustente)
+const fotoAssunto = tId => JSON.stringify({ t: topico(tId), c: cartoesDe(tId), h: hojeISO(), d: idx().diaReg.get(hojeISO()) || null, m: DB.marcos.map(x => x.id) });
 function voltarAssunto(tId, foto) {
-  const o = JSON.parse(foto), t = topico(tId), h = hojeISO();
+  const o = JSON.parse(foto), t = topico(tId), h = o.h || hojeISO();
   if (t && o.t) { for (const k of ['teoria', 'lido', 'reler', 'volta', 'lei']) t[k] = o.t[k] || 0; }
   DB.cartoes = DB.cartoes.filter(c => c.t !== tId).concat(o.c || []);
   DB.dias = DB.dias.filter(d => d.id !== h); if (o.d) DB.dias.push(o.d);
+  if (Array.isArray(o.m)) { const ja = new Set(o.m); DB.marcos = DB.marcos.filter(x => ja.has(x.id) || !String(x.id).startsWith('m:')); }
   salvar();
 }
 function concluirCapitulo(tId, { reler = false } = {}) {
@@ -327,7 +331,10 @@ function agendarPintura() { if (pintarPendente) return; pintarPendente = true; r
 window.addEventListener('storage', e => { if (e.key === KEY + 'db') { const b = arrumarBanco(LS.get('db', null)); if (b) { DB = b; fotografar(); VER++; agendarPintura(); } } });
 
 /* ---------- Kit Fácil: avaliação, sobre, cópia de segurança, tema e sincronização ---------- */
-const NOVIDADES = [{ versao: '1.20.0', itens: [
+const NOVIDADES = [{ versao: '1.20.1', itens: [
+  'A festa do dia mostra os seus dias de estudo, e os níveis não comparam mais você com outros candidatos.',
+  'Desfazer um capítulo desfaz também a medalha e os pontos que ele tinha dado.',
+] }, { versao: '1.20.0', itens: [
   'Hoje conta os seus dias de estudo, numa conta que só sobe. Um dia parado não apaga nada.',
   'Ficou uns dias sem estudar? O app recebe você de volta, sem número zerado.',
 ] }, { versao: '1.19.2', itens: [
@@ -390,6 +397,7 @@ KitFacil.iniciar({
   privacidade: [
     'Os capítulos concluídos, os cartões, os dias de estudo, as medalhas e os textos da discursiva ficam guardados neste aparelho.',
     'Nada do que você estuda é enviado para outro lugar, a menos que você ligue a sincronização entre os seus aparelhos.',
+    'O texto da discursiva só sai do aparelho quando você toca em Enviar ao instrutor: ele é copiado para você colar na conversa do Claude. A correção volta pelo arquivo público do app, sem nada pessoal.',
   ],
 });
 KitFacil.tema.iniciar({ chave: KEY + 'pref', cores: { claro: '#F1F3FA', escuro: '#0B0F24' } });
@@ -463,7 +471,8 @@ async function restaurarCopia(arquivo) {
 }
 // apaga tudo, inclusive na nuvem: o app volta ao começo, com os editais de fábrica, e a sincronização leva a exclusão
 function apagarTudo() {
-  DB = bancoDeFabrica(); LS.del('lendo');
+  // as cópias do formato antigo (db_v3, db_antigo) guardam nome, dias e textos da discursiva: saem também
+  DB = bancoDeFabrica(); for (const k of ['lendo', 'db_v3', 'db_antigo']) LS.del(k);
   salvar({ syncMs: 300 });
 }
 

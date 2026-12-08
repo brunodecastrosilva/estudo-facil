@@ -19,7 +19,7 @@ function tiraSemana() {
   return `<ol class="semana" aria-label="Esta semana">${[1, 2, 3, 4, 5, 6, 0].map((i, k) => {
     const d = maisDias(seg, k), ok = feitos.has(d), hoje = d === h, fut = d > h, livre = !rotina.has(i);
     // dia sem estudo fica neutro, sem marca: a tira mostra o ritmo, não cobra (Regras, Art. 13)
-    const est = ok ? 'feito' : hoje ? 'hoje' : fut ? 'futuro' : livre ? 'folga' : 'falta';
+    const est = ok ? 'feito' : hoje ? 'hoje' : fut ? 'futuro' : livre ? 'folga' : 'parado';
     const fala = ok ? 'o dia valeu' : hoje ? (livre ? 'hoje, dia livre' : 'hoje') : fut ? (livre ? 'dia livre' : '') : livre ? 'dia livre' : 'sem registro';
     return `<li class="dia ${est}${hoje ? ' atual' : ''}${livre ? ' livre' : ''}"><span class="dia-l" aria-hidden="true">${SEMANA[i][0].toUpperCase()}</span><span class="dia-m" aria-hidden="true">${ok ? I.check : ''}</span><span class="kf-so-leitor">${SEMANA_L[i]}${fala ? ': ' + fala : ''}</span></li>`;
   }).join('')}</ol>`;
@@ -37,7 +37,7 @@ const viewHoje = {
     return `${cab('Hoje', `${saudacao()}.`)}
       ${P.length ? (d => KitFacil.ui.faixa({ tipo: 'info', html: `<b>${d.em === 0 ? 'Hoje' : d.em === 1 ? 'Amanhã' : `Em ${d.em} dias`}:</b> ${esc(d.titulo)} (${fmtData(d.ini)}).${P.length > 1 ? ` Há mais ${plural(P.length - 1, 'data', 'datas')} perto.` : ''}`, acao: `<button type="button" class="kf-btn kf-sec" data-act="ver-edital" data-id="${esc(d.c)}">Ver no Edital</button>` }))(P[0]) : ''}
       <section class="folha hoje-folha" aria-label="Dias de estudo e leitura de hoje">
-        <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b><span class="hf-n">${nd}</span> ${nd === 1 ? 'dia de estudo' : 'dias de estudo'}</b><small role="status">${estado}</small></span>
+        <div class="hf-seq"><span class="hf-chama">${chamaHTML(S.hojeFeito)}</span><span class="hf-seq-tx"><b>${nd ? `<span class="hf-n">${nd}</span> ${nd === 1 ? 'dia de estudo' : 'dias de estudo'}` : 'Seu primeiro dia de estudo'}</b><small role="status">${estado}</small></span>
           <button type="button" class="btn-ic" data-act="sobre-sequencia" aria-label="Como contam os dias de estudo">${I.questoes}</button></div>
         ${tiraSemana()}
         ${!sem.vazio ? `<p class="hf-semana"><b>Esta semana:</b> ${esc(fraseSemana(sem) || plural(sem.dias, 'dia de estudo', 'dias de estudo'))}.</p>` : ant && !ant.vazio && fraseSemana(ant) ? `<p class="hf-semana"><b>Semana passada:</b> ${esc(fraseSemana(ant))}.</p>` : ''}
@@ -78,11 +78,11 @@ const viewEdital = {
         ${barraHTML(cb.pct, `Cobertura: ${cb.pct}%`, 'grifada alta')}
         <dl class="resumo">
           <div><dt>Prova</dt><dd>${c.dataProva ? `${fmtDataAno(c.dataProva)}${c.previsto ? ' (estimada)' : ''}` : 'sem data'}</dd></div>
-          ${ct ? `<div><dt>Contagem</dt><dd>${ct.texto}</dd></div>` : ''}
+          ${ct ? `<div><dt>Até a prova</dt><dd>${ct.texto}</dd></div>` : ''}
           <div><dt>Banca</dt><dd>${esc(c.banca || 'a definir')}</dd></div>
         </dl>
       </section>
-      ${c.previsto ? KitFacil.ui.faixa({ tipo: 'alerta', html: `<b>Edital ainda não publicado.</b> ${ed && ed.resumoPrevisto ? esc(ed.resumoPrevisto.replace('Edital ainda não publicado. ', '')) : 'As disciplinas e as datas são estimativas.'}` }) : ''}
+      ${c.previsto ? KitFacil.ui.faixa({ tipo: 'info', html: `<b>Edital ainda não publicado.</b> ${ed && ed.resumoPrevisto ? esc(ed.resumoPrevisto.replace('Edital ainda não publicado. ', '')) : 'As disciplinas e as datas são estimativas.'}` }) : ''}
 
       <section aria-labelledby="ed-dt"><div class="sec-cab"><h2 class="sec-t" id="ed-dt">Datas importantes</h2></div>
         <div class="card">${fut.length ? `<ol class="datas">${fut.map(dataLin).join('')}</ol>` : '<p class="apoio">Nenhuma data pela frente.</p>'}

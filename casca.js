@@ -62,7 +62,7 @@ function render() {
   pintarNav();
   const v = $('#view'), tela = tab === 'ajustes' ? viewAjustes : TELAS[tab];
   $('.wrap').classList.toggle('largo', tab === 'ajustes');
-  const chaveTela = tab + (tab === 'discursiva' ? redId : tab === 'lei' ? leiId + (LEI_TXT[leiId] ? '' : '…') : tab === 'apostila' ? apId + (apPronta(apId) ? '' : '…') : tab === 'capitulo' ? capId + (apPronta(apId) ? '' : '…') : tab === 'dose' ? doseId + (LEI_TXT[doseDe(doseId).lei] ? '' : '…') : tab === 'edital' ? (editalConc || '') : '');
+  const chaveTela = tab + (tab === 'discursiva' ? redId : tab === 'lei' ? leiId + (LEI_TXT[leiId] ? '' : '…') : tab === 'apostila' ? apId + (apPronta(apId) ? '' : '…') : tab === 'capitulo' ? capId + (apPronta(apId) ? '' : '…') : tab === 'dose' ? doseId + (LEI_TXT[doseDe(doseId).lei] ? '' : '…') : tab === 'edital' ? (editalConc || '') : tab === 'relembrar' ? relChave() : '');
   const trocou = v.dataset.telaAtual !== chaveTela; v.dataset.telaAtual = chaveTela;
   // as seções abertas continuam abertas depois de redesenhar
   const abertas = trocou ? null : new Set($$('details[data-chave]', v).filter(d => d.open).map(d => d.dataset.chave)), fechadas = trocou ? null : new Set($$('details[data-chave]', v).filter(d => !d.open).map(d => d.dataset.chave));
@@ -116,7 +116,7 @@ const viewAjustes = {
       produto: [
         { id: 'rotina', titulo: 'Rotina', icone: '<rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M8 3.500v4M16 3.500v4M4 10.500h16"/>', resumo: resumoRotina(),
           html: `<div class="kf-bloco"><h3>Dias de estudo</h3><div class="dias-escolha" role="group" aria-label="Dias de estudo">${SEMANA_L.map((n, i) => KitFacil.ui.escolha({ rotulo: n, on: c.dias.includes(i), attrs: `data-dia="${i}"` })).join('')}</div>
-            <p class="kf-ajuda">Os dias desmarcados são livres: se você estudar, somam. O dia vale com um capítulo concluído ou com a revisão dos cartões.</p></div>` },
+            <p class="kf-ajuda">Os dias desmarcados são livres: se você estudar, somam. O dia vale com um capítulo concluído ou com ${CARTOES_DO_DIA} cartões.</p></div>` },
         { id: 'medalhas', titulo: 'Medalhas e apresentação', icone: '<circle cx="12" cy="14.500" r="5.500"/><path d="M8.500 3.500 12 9l3.500-5.500M9.200 10 6.500 3.500M14.800 10l2.700-6.500"/>', resumo: resumoJogo(),
           html: `<div class="kf-bloco"><h3>Níveis e medalhas</h3>${linhaChave('aj-jogo', jogoLigado(), 'Mostrar níveis e medalhas', 'Desligado, o app fica só com a leitura e os cartões. Nada é apagado.')}${linhaChave('aj-vibra', c.vibra !== false, 'Vibrar nas conquistas', 'Nos aparelhos que vibram.')}</div>
             <div class="kf-bloco"><h3>Apresentação</h3><p class="kf-ajuda">As telas que aparecem na primeira vez que o app abre.</p><button type="button" class="kf-btn kf-sec" id="aj-abertura">Rever a apresentação</button></div>` },
@@ -149,14 +149,14 @@ function aberturaAbrir({ rever = false } = {}) {
     { arte: `<div class="ab-caderno"><div class="folha ab-folha"><span class="ab-l w70"></span><span class="ab-l w90 grifada"></span><span class="ab-l w60"></span><span class="ab-l w80 grifada"></span><span class="ab-l w50"></span></div><span class="ab-chama">${chamaHTML(true)}</span></div>`,
       titulo: veterano && !rever ? 'O Estudo Fácil mudou de jeito' : 'Estudar no caminho, do jeito fácil',
       texto: veterano && !rever ? 'Saíram o relógio e as metas. Agora o app entrega a teoria em capítulos: você abre, lê e toca em Entendi.' : 'O app entrega a teoria em capítulos. Você abre, lê e toca em Entendi. Sem relógio e sem meta de horas.' },
-    { arte: `<div class="ab-seq"><span class="ab-chama g">${chamaHTML(true)}</span><ol class="semana ab-sem" aria-hidden="true">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((l, i) => `<li class="dia ${i >= 1 && i <= 3 ? 'feito' : i === 4 ? 'hoje atual' : i === 0 ? 'folga' : 'futuro'}"><span class="dia-l">${l}</span><span class="dia-m">${i >= 1 && i <= 3 ? I.check : ''}</span></li>`).join('')}</ol>
+    { arte: `<div class="ab-seq"><span class="ab-chama g">${chamaHTML(true)}</span><ol class="semana ab-sem" aria-hidden="true">${['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((l, i) => `<li class="dia ${i <= 2 ? 'feito' : i === 3 ? 'hoje atual' : i >= 5 ? 'folga' : 'futuro'}"><span class="dia-l">${l}</span><span class="dia-m">${i <= 2 ? I.check : ''}</span></li>`).join('')}</ol>
         <div class="ab-meds">${['seq5', 'cap10', 'mem100', 'df1', 'dia25'].map((id, k) => `<span class="ab-med" style="--i:${k}">${medalhaSVG(MEDALHAS.find(m => m.id === id))}</span>`).join('')}</div></div>`,
-      titulo: 'Um capítulo já vale o dia', texto: 'O dia vale com um capítulo concluído ou com a revisão dos cartões. Sábado e domingo são livres. A conta dos dias de estudo só sobe.' },
+      titulo: 'Um capítulo já vale o dia', texto: `O dia vale com um capítulo concluído ou com ${CARTOES_DO_DIA} cartões. Sábado e domingo são livres. A conta dos dias de estudo só sobe.` },
     { arte: () => demoHTML(), falada: true, titulo: 'Relembrar, em vez de reler tudo', texto: 'Dias depois, os cartões perguntam o que você leu. Não veio? O app abre só o trecho do capítulo que responde.' },
     { arte: `<div class="folha ab-capa"><span class="rotulo-mini">Edital</span><b class="capa-t">Os números ficam em Edital</b>
         <dl class="resumo">${concursosAtivos().map(c => `<div><dt>${esc(c.sigla)}</dt><dd>${c.dataProva ? fmtDataAno(c.dataProva) + (c.previsto ? ' (estimada)' : '') : 'sem data'}</dd></div>`).join('')}</dl></div>`,
       titulo: 'Hoje é só a próxima leitura', texto: 'Cobertura do edital, contagem para cada prova e datas importantes ficam na tela Edital. As questões você resolve no Tec Concursos.',
-      extra: cfg().nome ? '' : `<div class="kf-campo ab-nome"><label class="kf-rotulo" for="ab-eu">Como chamam você? <span class="kf-opcional">(opcional)</span></label><input id="ab-eu" class="kf-entrada" type="text" autocapitalize="words" autocomplete="off" maxlength="40" placeholder="Seu nome ou apelido"></div>` },
+      extra: cfg().nome ? '' : `<div class="kf-campo ab-nome"><label class="kf-rotulo" for="ab-eu">Como chamam você?</label><input id="ab-eu" class="kf-entrada" type="text" autocapitalize="words" autocomplete="off" maxlength="40" placeholder="Seu nome ou apelido"></div>` },
   ];
   KitFacil.abertura.abrir({ telas, rever, rotulo: 'Apresentação do Estudo Fácil', fim: () => rever ? 'Concluir' : 'Começar a ler',
     aoMontar: (el, { redesenharArte }) => { el.addEventListener('click', e => { if (!e.target.closest('[data-ab-virar]')) return; virou = true; redesenharArte(); }); },

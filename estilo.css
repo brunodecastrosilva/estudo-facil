@@ -158,7 +158,7 @@ button.lin:active{background:var(--surface-2)}
 .hf-seq{display:flex;align-items:center;gap:12px}
 .hf-chama{width:44px;flex:none;display:grid;place-items:center}
 .chama{width:100%;height:auto;display:block}
-.chama.acesa{filter:drop-shadow(0 4px 10px rgba(39,66,211,.3));transform-origin:50% 90%;animation:chama 2.4s ease-in-out infinite}
+.chama.acesa{filter:drop-shadow(0 4px 10px rgba(39,66,211,.3));transform-origin:50% 90%;animation:chama 2.4s ease-in-out 2}
 @keyframes chama{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.05,1.08) rotate(1.5deg)}}
 .hf-seq-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .hf-seq-tx b{font-size:17px}
@@ -170,10 +170,10 @@ button.lin:active{background:var(--surface-2)}
 .dia-m{width:min(34px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:var(--surface-2);box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--hl-ink)}
 .dia-m .i{width:17px;height:17px;stroke-width:2.600}
 .dia.feito .dia-m{background:var(--hl);box-shadow:inset 0 0 0 1.5px var(--hl-borda)}
-.dia.protegido .dia-m{background:var(--pen-soft);color:var(--pen);box-shadow:inset 0 0 0 1.5px var(--pen)}
 .dia.atual .dia-l{color:var(--ink)}
 .dia.hoje .dia-m{box-shadow:inset 0 0 0 2.500px var(--pen)}
-.dia.futuro .dia-m,.dia.folga .dia-m{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+/* dia parado fica igual ao livre e ao que vem: sem marca de ausência (Regras, Art. 13, II) */
+.dia.futuro .dia-m,.dia.folga .dia-m,.dia.parado .dia-m{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
 .sugestao{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:var(--kf-r-md);background:var(--pen-soft)}
 .sugestao b{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 .sugestao small{color:var(--muted);font-size:13.5px}
@@ -249,7 +249,8 @@ details[open] > summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
 
 /* ---------- 10. festa do dia (tela cheia) ---------- */
 .festa{position:fixed;inset:0;z-index:70;background:radial-gradient(120% 70% at 50% 0%,var(--foco-2),var(--foco-bg) 72%);color:var(--foco-ink);display:flex;justify-content:center;overflow:auto;animation:kf-fade var(--kf-ms) var(--kf-curva) both}
-.festa.sai{opacity:0;transition:opacity var(--kf-ms) var(--kf-curva)}
+/* a saída é animação, não transição: a kf-fade da entrada, presa no fim, engolia a transição e a festa sumia num corte */
+.festa.sai{animation:kf-apaga var(--kf-ms) var(--kf-curva) both}
 body.kf-com-guia .festa{bottom:var(--kf-pe)}
 .festa-in{position:relative;z-index:1;width:100%;max-width:440px;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:max(28px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));text-align:center}
 .festa-arte{height:96px;display:grid;place-items:center;animation:cai var(--kf-ms) var(--mola) both}
@@ -294,7 +295,7 @@ body.kf-com-guia .festa{bottom:var(--kf-pe)}
 /* ---------- 12. ajustes de acessibilidade e de telas estreitas ---------- */
 .lei-sumario{background:var(--pen-soft);border-radius:var(--kf-r-md);padding:0 14px}
 .lei-sumario summary{min-height:var(--kf-alvo);display:flex;align-items:center;gap:8px}
-.lei-sumario summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .2s}
+.lei-sumario summary::before{content:"";width:0;height:0;border-left:7px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform var(--kf-ms) var(--kf-curva)}
 .lei-sumario[open] summary::before{transform:rotate(90deg)}
 .lei-sumario summary::-webkit-details-marker{display:none}
 .lei-sumario summary{list-style:none}
@@ -333,7 +334,7 @@ body.kf-com-guia .festa{bottom:var(--kf-pe)}
 }
 @media (prefers-reduced-motion:reduce){
   .chama.acesa,.mn-cai,.festa-arte,.festa-med,.ab-med,.ab-l.grifada{animation:none}
-  .barra > i,.festa{transition:none;animation:none}
+  .barra > i,.festa,.festa.sai{transition:none;animation:none}
 }
 
 [tabindex="-1"]:focus-visible{outline:none}
@@ -420,7 +421,7 @@ a.lin:active{background:var(--surface-2)}
 .datas-passadas{border-top:1px solid var(--line)}
 .datas-passadas > summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--kf-alvo);cursor:pointer;list-style:none}
 .datas-passadas > summary::-webkit-details-marker{display:none}
-.datas-passadas > summary::after{content:"";width:9px;height:9px;flex:none;margin:0 6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.datas-passadas > summary::after{content:"";width:9px;height:9px;flex:none;margin:0 6px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform var(--kf-ms) var(--kf-curva)}
 .as-marca{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1.5px var(--line-2);color:var(--hl-ink)}
 .assunto.d2 .as-marca{background:var(--hl);box-shadow:inset 0 0 0 1.5px var(--hl-borda)}
 .as-marca .i{width:15px;height:15px;stroke-width:2.600}

@@ -5,7 +5,7 @@ Estudo para os concursos da ANPD (Especialista em Regulação de Proteção de D
 capítulos**, diz qual é a próxima leitura, traz de volta o que foi lido em **cartões de conceito**, mostra a **lei seca**
 de cada capítulo e mantém o hábito contando os dias de estudo, numa conta que só sobe. **As questões são resolvidas fora do app, no Tec Concursos.**
 
-Versão **1.20.0** · Kit Fácil 0.9.2 · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
+A versão está no `package.json` · app web em <https://brunodecastrosilva.github.io/estudo-facil/>
 
 > **Fase de testes fechada (provisória).** Desde a 1.1.0 o app é de uso exclusivo do Bruno; desde a 1.13.0, voltado aos
 > concursos da ANPD e do Cofen (e, desde a 1.19.0, do CONFEF). Na 1.15.0 ele foi refeito no desenho combinado em 26/11/2026 ("estudo no ônibus"). No
@@ -100,7 +100,7 @@ npm run verificar                 # Código do Projeto Fácil, segredos, versão
 
 Nos testes, `?hoje=AAAA-MM-DD` fixa o dia (só vale em `localhost`). Os testes simulam o GitHub; nada toca nos dados reais.
 O modo sem internet (service worker) só funciona em `https`, ou seja, no endereço publicado.
-Ao mudar a versão, atualize também o `?v=` dos arquivos no `index.html`.
+Ao mudar a versão, atualize também o `?v=` dos arquivos no `index.html` (o teste `tests/auditoria-1.20.1.test.mjs` cobra).
 
 ## Estrutura
 
@@ -177,7 +177,7 @@ mostrar. O arquivo é público: não entra nome, e-mail nem nada pessoal.
 | Código dividido em vários `.js`, carregados com `?v=<versão>` | Regras do Estudo Fácil, Art. 5º (exceção já aprovada) |
 | **Fase de testes fechada (desde a 1.1.0, provisória):** o app é de uso exclusivo do Bruno e só dos concursos dele (ANPD, Cofen e CONFEF); a página pede para não entrar em buscadores (`noindex`) e os outros apps não devem listá-lo em "Outros apps da família" | Decisão do Bruno em 16/11/2026. Exceção ao Código, Art. 10 (app feito para o mercado), e às Regras do Estudo Fácil, Art. 1º (controle de estudos geral). No futuro o app volta a ser publicado para o público geral. Registrada no Painel do Integrador (Art. 5º, III) |
 | **Sem guia (desde a 1.3.0, provisória)** | Decisão do Bruno em 16/11/2026: na fase fechada o guia deixa o app extenso e não ajuda quem é o único usuário. Exceção ao Código, Arts. 77 a 80. Volta, refeito, quando o app for aberto ao público. Registrada no Painel do Integrador |
-| **Desenho "estudo no ônibus" (desde a 1.15.0):** a barra de baixo é Hoje, Apostilas, Estudar (a leitura sugerida), Relembrar e Mais; não há cadastro de editais nem de disciplinas; as guias próprias dos Ajustes são Rotina e Medalhas e apresentação | Escopo fechado com o Bruno em 26/11/2026. Diverge das Regras do Estudo Fácil, Arts. 6º a 10, até o texto das Regras ser atualizado (pendência para o Bruno e para o Painel do Integrador, D18) |
+| **Desenho "estudo no ônibus" (desde a 1.15.0):** a barra de baixo é Hoje, Apostilas, Estudar (a leitura sugerida), Relembrar e Mais; não há cadastro de editais nem de disciplinas; as guias próprias dos Ajustes são Rotina e Medalhas e apresentação | Escopo fechado com o Bruno em 26/11/2026; as Regras do Estudo Fácil, Arts. 6º a 10, já trazem esse desenho |
 
 **Peças próprias do app** (não substituem peça do Kit; Código, Art. 72, § 4º): a medalha em 3D (`jogo.js`) e a festa do
 dia, que é uma tela cheia de marca (Art. 68, § 4º).

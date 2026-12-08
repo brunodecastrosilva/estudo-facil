@@ -39,6 +39,8 @@ function relIniciar() {
   const L = cartoesDeHoje().slice(0, RODADA).map(c => c.id);
   REL = L.length ? { lista: L, i: 0, fase: 'frente', ok: 0, no: 0, antes: jogoEstado(), voltou: false } : null;
 }
+// cada cartão é uma tela nova para a moldura (entra com o movimento do Kit); dentro do cartão, o verso e o trecho crescem
+function relChave() { if (!REL && cartoesDeHoje().length) relIniciar(); return REL ? (REL.fase === 'fim' ? 'fim' : REL.lista[REL.i] || '') : ''; }
 // ao sair da tela, a rodada terminada some; a que ficou no meio continua de onde parou
 function relSair() { if (REL && REL.fase === 'fim') REL = null; }
 function relSeguir() {
@@ -70,7 +72,7 @@ const viewRelembrar = {
       const resto = due.length;
       return `${cab('Relembrar', 'Revisão feita.')}
         <section class="folha rel-fim" aria-labelledby="rel-foco"><p class="rel-n" id="rel-foco" tabindex="-1"><span class="grifo">${n}</span> ${n === 1 ? 'cartão revisado' : 'cartões revisados'}</p>
-          <p class="apoio">${REL.no ? `${REL.ok ? `Você lembrou ${REL.ok}. ` : ''}${REL.no === 1 ? 'O outro volta' : 'Os outros voltam'} amanhã: ver de novo é o que fixa.` : 'Todos lembrados. Eles voltam mais adiante, cada vez mais espaçados.'}</p>
+          <p class="apoio">${REL.no ? `${REL.ok ? `Você lembrou ${REL.ok}. ${REL.no === 1 ? 'O outro volta' : 'Os outros voltam'}` : n === 1 ? 'Ele volta' : 'Eles voltam'} amanhã: ver de novo é o que fixa.` : n === 1 ? 'Lembrado. Ele volta mais adiante, cada vez mais espaçado.' : 'Todos lembrados. Eles voltam mais adiante, cada vez mais espaçados.'}</p>
           ${resto ? `<button type="button" class="kf-btn kf-sec bloco" data-act="rel-comecar">Fazer mais uma rodada</button><p class="apoio">${plural(resto, 'cartão ainda espera', 'cartões ainda esperam')} por você hoje.</p>` : ''}
           <button type="button" class="kf-btn kf-comecar bloco" data-kf-ir="hoje">Voltar para Hoje</button></section>`;
     }
@@ -85,11 +87,11 @@ const viewRelembrar = {
       <section class="folha rel-cartao" aria-labelledby="rel-foco">
         <span class="rotulo-mini">${esc(m ? m.nome : '')} · ${esc(capTitulo(d.t))}</span>
         <p class="rel-f" id="rel-foco" tabindex="-1">${apFmt(d.f)}</p>
-        ${REL.fase === 'frente' ? `<button type="button" class="kf-btn kf-pri bloco" data-act="rel-ver" id="rel-ver">Ver a resposta</button>` : `
-        <div class="rel-v"><span class="rotulo-mini">Resposta</span><p id="rel-resp" tabindex="-1">${apFmt(d.v)}</p></div>`}
-        ${REL.fase === 'verso' ? `<div class="rel-botoes"><button type="button" class="kf-btn kf-sec" data-act="rel-nao" id="rel-nao">Ainda não</button><button type="button" class="kf-btn kf-pri" data-act="rel-sim" id="rel-sim">${I.check}Lembrei</button></div>` : ''}
+        ${REL.fase === 'frente' ? `<button type="button" class="kf-btn kf-pri bloco" data-act="rel-ver" id="rel-ver" data-kf-exp="rel-ver">Ver a resposta</button>` : `
+        <div class="rel-v" data-kf-exp="rel-v"><span class="rotulo-mini">Resposta</span><p id="rel-resp" tabindex="-1">${apFmt(d.v)}</p></div>`}
+        ${REL.fase === 'verso' ? `<div class="rel-botoes" data-kf-exp="rel-botoes"><button type="button" class="kf-btn kf-sec" data-act="rel-nao" id="rel-nao">Ainda não</button><button type="button" class="kf-btn kf-pri" data-act="rel-sim" id="rel-sim">${I.check}Lembrei</button></div>` : ''}
       </section>
-      ${tr ? `<section class="card rel-trecho" aria-labelledby="rel-tr-t"><span class="rotulo-mini">O trecho do capítulo que responde</span><h2 class="ap-h" id="rel-tr-t">${apFmt(tr.titulo)}</h2><div class="ap-folha">${tr.html}</div>
+      ${tr ? `<section class="card rel-trecho" aria-labelledby="rel-tr-t" data-kf-exp="rel-trecho"><span class="rotulo-mini">O trecho do capítulo que responde</span><h2 class="ap-h" id="rel-tr-t">${apFmt(tr.titulo)}</h2><div class="ap-folha">${tr.html}</div>
           ${REL.voltou ? KitFacil.ui.faixa({ tipo: 'info', html: 'Este capítulo entra de novo na sua fila, para uma releitura curta. Reler depois de alguns dias é o que firma a memória.' }) : ''}
           <p class="apoio">Este cartão volta amanhã. Ver de novo é o que fixa.</p>
           <button type="button" class="kf-btn kf-pri bloco" data-act="rel-seguir" id="rel-seguir">Continuar</button></section>` : ''}`;

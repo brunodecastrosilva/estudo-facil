@@ -3,6 +3,23 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`; enquanto a versão começar
 com `0.`, o app está em fase de testes (rascunho).
 
+## 1.20.1 · 2026-12-08
+
+Auditoria do banco de prompts (G-1 a G-11). O que estava errado foi corrigido na causa:
+
+- **A festa do dia sumia num corte ao tocar em Continuar:** a animação de entrada, presa no fim, engolia a transição de saída. Agora ela sai em 600 ms, como as janelas.
+- **A festa ainda mostrava "N dias seguidos!":** a sequência tinha saído de Hoje na 1.20.0, mas voltava na festa (e um dia parado fazia o número cair ali). Agora o título conta os dias de estudo, a conta que só sobe.
+- **Níveis que comparavam com outros candidatos** ("Acima da média", "Nota de corte", "Entre os classificados", "Nome na lista") viraram "Marca-texto gasto", "Edital grifado", "Na ponta da língua" e "Caderno de ouro". "Faltam 120 pontos para…" virou "120 pontos até…".
+- **Edital:** "Contagem: Faltam 97 dias" virou "Até a prova: 97 dias"; o aviso de edital ainda não publicado saiu da cor de alerta.
+- **Hoje:** no primeiro uso, "Seu primeiro dia de estudo" em vez de "0 dias de estudo"; o dia de rotina que passou sem estudo não fica mais pintado de cinza: fica igual aos dias livres.
+- **Desfazer um capítulo deixava a medalha e os pontos que ele tinha dado** (com zero capítulos, a medalha Capítulo I continuava na coleção). Agora sai tudo junto. Desfazer depois da meia-noite também volta o dia certo, sem duplicar o registro.
+- **Apagar todos os dados deixava no aparelho as cópias do formato antigo**, com nome, dias e textos da discursiva. Agora saem também.
+- **A página pedia os arquivos com ?v=1.19.0** desde a 1.19.1: o navegador podia juntar arquivo novo com antigo por alguns minutos depois de cada versão. Um teste agora cobra a versão em cada arquivo.
+- **Relembrar:** a resposta, os botões e o trecho do capítulo aparecem crescendo (antes, num corte), e cada cartão entra como tela nova. O fim da rodada não diz mais "O outro volta amanhã" quando nenhum foi lembrado.
+- **Movimento:** as setas de "Já passou" (Edital) e do sumário das leis giravam em 200 ms com a seção abrindo em 600 ms; agora vão juntas. A chama de Hoje balança duas vezes e para (antes, sem fim).
+- **Textos:** a apresentação mostrava a semana começando no domingo (Hoje começa na segunda) e o campo do nome dizia "(opcional)"; a apresentação, a Rotina e a medalha Presença I diziam "a revisão dos cartões" em vez de "5 cartões"; Apostilas falava em "dois concursos" (são três). A Privacidade agora diz o caminho do texto da discursiva.
+- **Testes pulados nesta versão:** os testes do Kit (a pasta `comum/` não mudou) e o leitor de PDF (nada mudou nele).
+
 ## 1.20.0 · 2026-12-07
 
 - **Dias de estudo no lugar da sequência:** Hoje mostra quantos dias de estudo você já tem, numa conta que só sobe. Um dia parado não apaga nada (decisão do Bruno, Regras, Art. 13).
