@@ -15,7 +15,7 @@ for (const tema of ['light', 'dark']) {
     const a = await abrir(amb), p = a.page; await p.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' });
     for (const t of TELAS) { await p.evaluate(t => irPara(t), t); if (t === 'edital') await p.locator('details.dis summary').first().click(); await varrer(p, t); }
     await p.evaluate(() => { irPara('foco'); const x = proximoAssunto(concurso()); focoIniciar(x.d.id, x.a.id); }); await varrer(p, 'foco em andamento');
-    const janelas = { perfis: () => janelaPerfis(), perfil: () => janelaPerfil(), concurso: () => janelaNovoConc(), colar: () => janelaColar(), erro: () => janelaErro(), registro: () => janelaRegistro(), radar: () => janelaRadar(), assunto: () => janelaAssunto(DB.prog[0].id.split('|')[1]) };
+    const janelas = { perfis: () => janelaPerfis(), perfil: () => janelaPerfil(), concurso: () => janelaConcurso(concurso()), novo: () => janelaConcurso(), disciplina: () => janelaDisciplina(conteudo(concurso())[0].id), conta: () => CONTA.janela(), colar: () => janelaColar(), erro: () => janelaErro(), registro: () => janelaRegistro(), radar: () => janelaConcurso(null, true), assunto: () => janelaAssunto(DB.prog[0].id.split('|')[1]) };
     for (const [n, f] of Object.entries(janelas)) { await p.evaluate(() => KitFacil.dialogo.fechar(true)); await p.evaluate(f); await varrer(p, 'janela ' + n); }
     await a.fechar();
   });

@@ -3,6 +3,15 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`. O histórico do app
 antigo (até a 1.20.5) está no Git.
 
+## 2.2.0 · 2026-12-22
+
+- Entrar com a conta Google: os estudos ficam na conta de cada pessoa e aparecem no celular, no tablet e no computador.
+- Nenhum concurso vem pronto: cada pessoa cadastra o seu, com as datas, as regras da prova e o edital.
+- O edital pode ser colado, digitado ou editado, disciplina por disciplina.
+- Um concurso pode ser baixado em arquivo e trazido de um arquivo.
+- Quem já usava um edital pronto na 2.1.0 continua com ele e com tudo o que marcou.
+- A sincronização pelo GitHub saiu deste app.
+
 ## 2.1.0 · 2026-12-22
 
 - O Estudo Fácil novo está no ar, para celular, tablet e computador.

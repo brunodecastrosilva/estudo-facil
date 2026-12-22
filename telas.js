@@ -26,7 +26,7 @@ const cab = (titulo, sub, acoes = '') => KitFacil.ui.cabecalho({ titulo, sub, ac
 const seg = (itens, atual, dado, rotulo) => `<div class="kf-seg" role="group" aria-label="${esc(rotulo)}">${itens.map(([v, t]) => `<button type="button" data-act="${dado}" data-v="${esc(v)}" aria-pressed="${String(v) === String(atual)}">${esc(t)}</button>`).join('')}</div>`;
 const seletorConc = () => { const L = concursosComEdital(), c = concurso(); return L.length > 1 ? `<div class="kf-campo sel-conc"><label class="kf-rotulo" for="sel-conc">Concurso</label><select id="sel-conc">${L.map(x => op(x.id, nomeConc(x), c.id)).join('')}</select></div>` : ''; };
 const ligarSeletor = v => $('#sel-conc', v)?.addEventListener('change', e => { perfil().conc = e.target.value; salvar(); });
-const semConcurso = () => KitFacil.ui.vazio({ titulo: 'Escolha o seu concurso', texto: 'O edital vira uma lista de assuntos para você marcar.', icone: I.edital, acao: `<button type="button" class="kf-btn kf-comecar" data-act="novo-conc">Adicionar concurso</button>` });
+const semConcurso = () => KitFacil.ui.vazio({ titulo: 'Cadastre o seu concurso', texto: 'Anote as datas e cole o conteúdo do edital: ele vira uma lista de assuntos para você marcar.', icone: I.edital, acao: `<button type="button" class="kf-btn kf-comecar" data-act="novo-conc">Adicionar concurso</button>` });
 const linhaNum = (n, r, sub = '') => `<div class="num-c"><dt>${r}</dt><dd>${n}</dd>${sub ? `<dd class="num-s">${sub}</dd>` : ''}</div>`;
 
 /* ---------- Painel ---------- */
@@ -56,8 +56,8 @@ const viewPainel = {
   },
   ligar: ligarSeletor,
 };
-const semPerfil = () => `<header class="ola"><h1 class="ola-t">Quem vai estudar?</h1></header>${DB.perfis.length ? `<section class="bl"><h2 class="bl-t">Perfis deste aparelho</h2>${listaPerfis()}</section>` : KitFacil.ui.vazio({ titulo: 'Crie o seu perfil', texto: 'Cada pessoa tem os seus concursos, a sua meta e a sua cor.', icone: I.pessoa, acao: `<button type="button" class="kf-btn kf-comecar" data-act="novo-perfil">Criar perfil</button><button type="button" class="kf-btn kf-sec" data-kf="nuvem">Já uso em outro aparelho</button>` })}`;
-const listaPerfis = () => { const at = perfil(); return `<ul class="lista">${DB.perfis.map(p => `<li><button type="button" class="lin" data-act="usar-perfil" data-id="${esc(p.id)}"${at && at.id === p.id ? ' aria-current="true"' : ''}>${avatar(p)}<span class="lin-tx"><b>${esc(p.nome)}</b><small>${plural(DB.concursos.filter(c => c.p === p.id && !c.radar).length, 'concurso', 'concursos')}</small></span>${at && at.id === p.id ? `<span class="marcado">${I.check}Em uso</span>` : I.seta}</button></li>`).join('')}</ul><button type="button" class="kf-adicionar" data-act="novo-perfil">${I.mais}Novo perfil</button>`; };
+const semPerfil = () => `<header class="ola"><h1 class="ola-t">Quem vai estudar?</h1></header>${DB.perfis.length ? `<section class="bl"><h2 class="bl-t">Perfis deste aparelho</h2>${listaPerfis()}</section>` : KitFacil.ui.vazio({ titulo: 'Entre para começar', texto: 'Com a conta Google, os seus concursos e estudos ficam iguais no celular, no tablet e no computador.', icone: I.pessoa, acao: `${CONTA.botao()}<button type="button" class="kf-btn kf-link" data-act="novo-perfil">Usar sem conta</button>` })}`;
+const listaPerfis = () => { const at = perfil(); return `<ul class="lista">${DB.perfis.map(p => `<li><button type="button" class="lin" data-act="usar-perfil" data-id="${esc(p.id)}"${at && at.id === p.id ? ' aria-current="true"' : ''}>${avatar(p)}<span class="lin-tx"><b>${esc(p.nome)}</b><small>${plural(DB.concursos.filter(c => c.p === p.id && !c.radar).length, 'concurso', 'concursos')}${CONTA.est.perfil === p.id ? ' · conta Google' : ''}</small></span>${at && at.id === p.id ? `<span class="marcado">${I.check}Em uso</span>` : I.seta}</button></li>`).join('')}</ul><button type="button" class="kf-adicionar" data-act="novo-perfil">${I.mais}Novo perfil</button>`; };
 function janelaPerfis() { abrirJanela({ titulo: 'Perfis', sub: 'Cada pessoa com os seus concursos.', corpo: listaPerfis() }); }
 function janelaPerfil(p) {
   let cor = p ? p.cor : (CORES.find(c => !DB.perfis.some(x => x.cor === c[0])) || CORES[0])[0], meta = p ? p.meta : 120;
@@ -79,12 +79,14 @@ const linhaAssunto = (c, a, completo) => { const s = estado(c, a.id), r = prog(c
 const viewEdital = {
   html() {
     const c = concurso(); if (!c) return cab('Edital', 'Os assuntos do seu concurso.') + semConcurso();
+    const acoesCab = `<button type="button" class="kf-btn kf-sec" data-act="concursos">Meus concursos</button>`, porMais = `<button type="button" class="kf-btn kf-pri" data-act="colar">Colar o conteúdo do edital</button><button type="button" class="kf-btn kf-sec" data-act="nova-disc">Adicionar disciplina</button>`;
+    if (!conteudo(c).length) return `${cab('Edital', esc(nomeConc(c)), acoesCab)}${seletorConc()}${KitFacil.ui.vazio({ titulo: 'Agora, o conteúdo do edital', texto: 'Cole o conteúdo programático e o app separa as disciplinas e os assuntos. Ou digite uma disciplina por vez.', icone: I.edital, acao: porMais })}`;
     const k = cobertura(c), n = dataProva(c) ? entreDias(hojeISO(), dataProva(c)) : 0, resto = k.n - k.feitos;
     const ritmo = n > 7 && resto ? `Para ver tudo até a prova: ${plural(Math.ceil(resto / (n / 7)), 'assunto', 'assuntos')} por semana.` : '';
-    return `${cab('Edital', `${esc(nomeConc(c))}${c.banca ? ' · ' + esc(c.banca) : ''}`, `<button type="button" class="kf-btn kf-sec" data-act="concursos">Meus concursos</button>`)}${seletorConc()}
+    return `${cab('Edital', `${esc(nomeConc(c))}${c.banca ? ' · ' + esc(c.banca) : ''}`, acoesCab)}${seletorConc()}
       <section class="bl"><div class="prog-l"><b>${k.feitos} de ${k.n} assuntos estudados</b><span>${k.pct}%</span></div>${barra(k.pct, `${k.pct}% estudado`)}${ritmo ? `<p class="apoio">${ritmo}</p>` : ''}</section>
       <div class="ed-ctl"><div class="busca">${I.busca}<input type="search" id="ed-busca" class="kf-entrada" placeholder="Buscar assunto no edital" aria-label="Buscar assunto no edital" value="${esc(edBusca)}"></div>${seg([['todos', 'Todos'], ['falta', 'A estudar'], ['feitos', 'Estudados']], edFiltro, 'ed-filtro', 'Mostrar')}</div>
-      <div id="ed-lista">${edLista(c)}</div>`;
+      <div id="ed-lista">${edLista(c)}</div><div class="acoes ed-mais"><button type="button" class="kf-btn kf-sec" data-act="nova-disc">Adicionar disciplina</button><button type="button" class="kf-btn kf-sec" data-act="colar">Colar mais conteúdo</button></div>`;
   },
   ligar(v) { ligarSeletor(v); const b = $('#ed-busca', v); b?.addEventListener('input', () => { edBusca = b.value; $('#ed-lista', v).innerHTML = edLista(concurso()); });
     if (edAbrir) { const d = $(`details[data-chave="${CSS.escape(edAbrir)}"]`, v); edAbrir = ''; if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 0); } } },
@@ -98,9 +100,9 @@ function edLista(c) {
   let g = null; const out = [];
   for (const d of conteudo(c)) {
     const vis = d.blocos.map(b => ({ b, L: b.itens.filter(a => passaFiltro(c, a)) })).filter(x => x.L.length); if (!vis.length) continue;
-    if (d.grupo && d.grupo !== g) { g = d.grupo; const n = base(c) && base(c).itens && base(c).itens[g]; out.push(`<h2 class="grupo">${esc(g)}${n ? ` <small>${n} itens na prova</small>` : ''}</h2>`); }
+    if (d.grupo && d.grupo !== g) { g = d.grupo; out.push(`<h2 class="grupo">${esc(g)}</h2>`); }
     const k = contagem(c, d.itens);
-    out.push(`<details class="kf-det bl dis" data-kf-secao="grupo" data-chave="${esc(d.id)}"><summary><span class="dis-t"><b>${esc(d.nome)}</b><small>${k.feitos} de ${k.n}</small>${barra(k.pct, `${k.pct}% estudado`)}</span></summary><div class="dis-c">${vis.map(({ b, L }) => `${b.sub && b.t ? `<h3 class="bloco-t">${esc(b.n)} ${esc(b.t)}</h3>` : ''}<ul class="as-l">${L.map(a => linhaAssunto(c, a)).join('')}</ul>`).join('')}</div></details>`);
+    out.push(`<details class="kf-det bl dis" data-kf-secao="grupo" data-chave="${esc(d.id)}"><summary><span class="dis-t"><b>${esc(d.nome)}</b><small>${k.feitos} de ${k.n}</small>${barra(k.pct, `${k.pct}% estudado`)}</span></summary><div class="dis-c">${vis.map(({ b, L }) => `${b.sub && b.t ? `<h3 class="bloco-t">${esc(b.n)} ${esc(b.t)}</h3>` : ''}<ul class="as-l">${L.map(a => linhaAssunto(c, a)).join('')}</ul>`).join('')}<button type="button" class="kf-btn kf-sec kf-p ed-disc" data-act="editar-disc" data-d="${esc(d.id)}" aria-label="Editar disciplina: ${esc(d.nome)}">Editar disciplina</button></div></details>`);
   }
   return out.join('') || KitFacil.ui.vazio(edFiltro === 'feitos' ? { titulo: 'Nenhum assunto estudado ainda', texto: 'Toque no círculo ao lado do assunto quando terminar de estudar.' } : { titulo: 'Edital inteiro estudado', texto: 'Agora siga as revisões do Painel.' });
 }
@@ -122,34 +124,68 @@ function janelaConcursos() {
   const L = concursosComEdital(), at = concurso();
   abrirJanela({ titulo: 'Meus concursos', corpo: `<ul class="lista">${L.map(c => { const k = cobertura(c); return `<li class="lin-dupla"><button type="button" class="lin" data-act="usar-conc" data-id="${esc(c.id)}"${at === c ? ' aria-current="true"' : ''}><span class="lin-tx"><b>${esc(nomeConc(c))}</b><small>${k.feitos} de ${k.n} assuntos${dataProva(c) ? ' · prova ' + fmtData(dataProva(c)) : ''}</small></span>${at === c ? `<span class="marcado">${I.check}Aberto</span>` : ''}</button><button type="button" class="kf-btn kf-sec kf-p" data-act="editar-conc" data-id="${esc(c.id)}" aria-label="Editar ${esc(nomeConc(c))}">Editar</button></li>`; }).join('')}</ul><button type="button" class="kf-adicionar" data-act="novo-conc">${I.mais}Adicionar concurso</button>` });
 }
-const opcoesBiblioteca = () => BIBLIOTECA.map(b => { const ja = concursosComEdital().some(c => c.base === b.id); return `<li><button type="button" class="lin" data-act="add-bib" data-id="${esc(b.id)}"><span class="lin-tx"><b>${esc(b.sigla)} · ${esc(b.formacao)}</b><small>${esc(b.banca)} · prova ${fmtData(b.dataProva)}${ja ? ' · já é seu' : ''}</small></span>${I.seta}</button></li>`; }).join('');
-function janelaNovoConc() {
+/* cadastrar ou editar um concurso: o mesmo formulário serve para estudar e para só acompanhar as datas (radar) */
+const campo = (id, r, v, ph = '', x = '') => `<div class="kf-campo"><label class="kf-rotulo" for="${id}">${r}</label><input id="${id}" class="kf-entrada" value="${esc(v || '')}" placeholder="${esc(ph)}" ${x || 'maxlength="120"'}></div>`;
+const campoData = (id, r, v) => `<div class="kf-campo"><label class="kf-rotulo" for="${id}">${r}</label><input type="date" id="${id}" value="${esc(v || '')}"></div>`;
+function janelaConcurso(c = null, radar = false) {
   if (!perfil()) { janelaPerfil(); return; }
-  abrirJanela({ titulo: 'Adicionar concurso', alto: true, corpo: `<h3 class="bl-t">Editais prontos</h3><ul class="lista">${opcoesBiblioteca()}</ul><h3 class="bl-t esp">Outro concurso</h3><p class="apoio">Copie o conteúdo programático do edital e cole aqui. O app separa as disciplinas e os assuntos.</p><button type="button" class="kf-btn kf-pri" data-act="colar">Colar um edital</button>` });
+  if (c) radar = !!c.radar; const D = t => (c && c.datas.find(d => d.tipo === t)) || {}, i = D('inscricao'), t = D('taxa'), pr = D('prova');
+  const fixas = new Set([i.id, t.id, pr.id].filter(Boolean)); let outras = c ? c.datas.filter(d => !fixas.has(d.id)).map(d => ({ ...d })) : [], k = 0;
+  const linha = d => { const n = ++k; return `<div class="outra bl" data-od="${esc(d.id)}">${campo('od-t' + n, 'Nome da data', d.titulo, 'Ex.: Resultado', 'maxlength="120"')}<div class="par">${campoData('od-i' + n, 'Dia', d.ini)}${campoData('od-f' + n, 'Até', d.fim)}</div><button type="button" class="kf-btn kf-link" data-od-tirar>Tirar esta data</button></div>`; };
+  abrirJanela({ titulo: c ? 'Editar concurso' : radar ? 'Acompanhar concurso' : 'Novo concurso', sub: radar ? 'Só as datas, sem o edital.' : '', alto: true, largo: true, corpo: `<form id="f-conc" class="form" autocomplete="off">
+      ${c || radar ? '' : '<div class="importar"><button type="button" class="kf-btn kf-sec" data-act="importar">Trazer de um arquivo</button><p class="apoio">Serve o arquivo que outra pessoa baixou no Estudo Fácil.</p></div>'}
+      <div class="par">${campo('nc-sigla', 'Concurso', c && c.sigla, 'Ex.: INSS', 'maxlength="40"')}${campo('nc-cargo', 'Cargo', c && c.cargo, 'Ex.: Psicólogo')}</div>
+      <div class="par">${campo('nc-banca', 'Banca', c && c.banca, 'Ex.: FGV', 'maxlength="60"')}${campo('nc-site', 'Página do concurso', c && c.site, 'https://', 'type="url" inputmode="url" maxlength="300"')}</div>
+      <h3 class="bl-t">Datas</h3><div class="par">${campoData('nc-i', 'Inscrições: começo', i.ini)}${campoData('nc-f', 'Inscrições: fim', i.fim)}</div>
+      <div class="par">${campoData('nc-t', 'Pagamento da taxa', t.ini)}${campo('nc-tv', 'Valor da taxa', t.nota, 'Ex.: R$ 90,00', 'maxlength="60"')}</div><div class="par">${campoData('nc-p', 'Prova', pr.ini)}${campo('nc-pn', 'Horário e duração da prova', pr.nota, 'Ex.: à tarde, 4 horas', 'maxlength="120"')}</div>
+      <div id="nc-outras" class="form">${outras.map(linha).join('')}</div><button type="button" class="kf-adicionar" id="nc-mais">${I.mais}Outra data</button>
+      ${radar ? '' : `<h3 class="bl-t">Prova objetiva</h3><div class="par">${campo('nc-total', 'Questões', c && c.total, 'Ex.: 120', 'inputmode="numeric" maxlength="4"')}${campo('nc-min', 'Mínimo de pontos', c && c.minimo, 'Ex.: 60', 'inputmode="numeric" maxlength="4"')}</div>
+      <label class="kf-check"><input type="checkbox" id="nc-ce"${c && c.certoErrado ? ' checked' : ''}><span>Certo ou errado, com erro que desconta ponto</span></label>
+      <div class="kf-campo"><label class="kf-rotulo" for="nc-notas">Anotações do edital</label><textarea id="nc-notas" class="kf-entrada" rows="3" maxlength="4000" placeholder="Pesos, mínimos por matéria, etapas, documentos">${esc(c ? c.notas : '')}</textarea></div>`}</form>
+      ${c ? `<div class="acoes conc-ac">${radar ? `<button type="button" class="kf-btn kf-sec" data-act="estudar-conc" data-id="${esc(c.id)}">Estudar para este concurso</button>` : `<button type="button" class="kf-btn kf-sec" data-act="baixar-conc" data-id="${esc(c.id)}">Baixar para outra pessoa</button>`}${c.site ? `<a class="kf-btn kf-sec" href="${esc(c.site)}" target="_blank" rel="noopener noreferrer">Abrir a página</a>` : ''}</div>` : ''}`,
+    pe: `${c ? `<button type="button" class="kf-btn kf-perigo-sec" data-act="excluir-conc" data-id="${esc(c.id)}">Excluir concurso</button>` : ''}<button type="submit" form="f-conc" class="kf-btn kf-pri">Salvar concurso</button>`,
+    aoMontar: el => { const v = id => ($('#' + id, el) || { value: '' }).value.trim(), cx = $('#nc-outras', el);
+      $('#nc-mais', el).addEventListener('click', () => { cx.insertAdjacentHTML('beforeend', linha({ id: novoId(), titulo: '' })); $('input', cx.lastElementChild).focus(); });
+      cx.addEventListener('click', e => { const b = e.target.closest('[data-od-tirar]'); if (b) { b.closest('[data-od]').remove(); $('#nc-mais', el).focus(); } });
+      $('#f-conc', el).addEventListener('submit', e => { e.preventDefault(); if (!v('nc-sigla')) { KitFacil.apontar($('#nc-sigla', el)); return; }
+        if (v('nc-i') && v('nc-f') && v('nc-f') < v('nc-i')) { avisar('O fim das inscrições vem antes do começo.'); return; }
+        if (v('nc-site') && !ehLink(v('nc-site'))) { KitFacil.apontar($('#nc-site', el)); avisar('O endereço da página começa com https://.'); return; }
+        const datas = []; if (v('nc-i') || v('nc-f')) datas.push({ id: i.id || 'insc', tipo: 'inscricao', titulo: i.titulo || 'Inscrições', ini: v('nc-i') || v('nc-f'), fim: v('nc-f'), nota: i.nota });
+        if (v('nc-t')) datas.push({ id: t.id || 'taxa', tipo: 'taxa', titulo: t.titulo || 'Último dia para pagar a taxa', ini: v('nc-t'), nota: v('nc-tv') }); if (v('nc-p')) datas.push({ id: pr.id || 'prova', tipo: 'prova', titulo: pr.titulo || 'Prova', ini: v('nc-p'), nota: v('nc-pn') });
+        for (const l of $$('[data-od]', cx)) { const [a, b, f] = $$('input[id^="od-"]', l).map(x => x.value.trim()); if (!a && !b) continue; if (!b) { avisar(`Falta o dia de "${a}".`); return; } if (f && f < b) { avisar(`Em "${a || 'Data'}", o fim vem antes do começo.`); return; } const ant = outras.find(o => o.id === l.dataset.od); datas.push({ id: l.dataset.od, tipo: ant ? ant.tipo : 'aviso', titulo: a, ini: b, fim: f, nota: ant && ant.nota }); }
+        const o = { ...(c || {}), sigla: v('nc-sigla'), cargo: v('nc-cargo'), banca: v('nc-banca'), site: v('nc-site'), datas, dataProva: '', ...(radar ? {} : { total: v('nc-total'), minimo: v('nc-min'), certoErrado: $('#nc-ce', el).checked, notas: v('nc-notas') }) };
+        if (c) Object.assign(c, limparConcurso(o)); else criarConcurso(o, radar);
+        fecharJanela(); salvar(); if (!c) irPara(radar ? 'radar' : 'edital'); avisar(c ? 'Concurso salvo.' : radar ? 'Concurso no radar.' : 'Concurso cadastrado. Agora, o conteúdo do edital.'); }); } });
 }
+function importarConcurso() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.addEventListener('change', async () => { const f = i.files[0]; if (!f) return; if (f.size > 3e6) { avisar('Este arquivo é grande demais para ser um concurso.'); return; } trazerConcurso(await f.text()); }); i.click();
+}
+function trazerConcurso(texto) {
+  const o = lerArquivoConcurso(texto); if (!o) { avisar('Este arquivo não é de um concurso do Estudo Fácil.'); return; } if (!perfil()) { janelaPerfil(); return; }
+  const ja = o.base && concursosComEdital().find(c => c.base === o.base && !c.conteudo.length); // veio pronto na 2.1.0: recebe o conteúdo e guarda o progresso
+  if (ja) { const feitas = ja.feitas; Object.assign(ja, limparConcurso(o), { feitas }); delete ja.formacao; perfil().conc = ja.id; } else criarConcurso(o);
+  fecharJanela(); salvar(); irPara('edital'); avisar(`${o.sigla}: concurso adicionado.`);
+}
+function baixarConcurso(c) { const u = URL.createObjectURL(new Blob([JSON.stringify(arquivoConcurso(c))], { type: 'application/json' })), a = document.createElement('a'); a.href = u; a.download = `concurso-${norm(nomeConc(c)).replace(/[^a-z0-9]+/g, '-').slice(0, 60)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); avisar('Arquivo baixado. Vai só o concurso, sem o seu progresso.'); }
 let colado = [];
 function janelaColar() {
-  colado = [];
-  abrirJanela({ titulo: 'Colar um edital', alto: true, largo: true, corpo: `<form id="f-colar" class="form" autocomplete="off"><div class="par"><div class="kf-campo"><label class="kf-rotulo" for="nc-sigla">Concurso</label><input id="nc-sigla" class="kf-entrada" maxlength="40" placeholder="Ex.: INSS"></div><div class="kf-campo"><label class="kf-rotulo" for="nc-cargo">Cargo</label><input id="nc-cargo" class="kf-entrada" maxlength="80" placeholder="Ex.: Técnico do Seguro Social"></div></div>
-      <div class="par"><div class="kf-campo"><label class="kf-rotulo" for="nc-banca">Banca</label><input id="nc-banca" class="kf-entrada" maxlength="40" placeholder="Ex.: FGV"></div><div class="kf-campo"><label class="kf-rotulo" for="nc-prova">Data da prova</label><input type="date" id="nc-prova"></div></div>
-      <label class="kf-check"><input type="checkbox" id="nc-ce"><span>Certo ou errado, com erro que desconta ponto</span></label>
-      <div class="kf-campo"><label class="kf-rotulo" for="nc-texto">Conteúdo programático</label><textarea id="nc-texto" class="kf-entrada" rows="8" placeholder="LÍNGUA PORTUGUESA: 1 Compreensão de textos. 2 Ortografia oficial…"></textarea></div><div id="nc-previa" aria-live="polite"></div></form>`,
-    pe: `<button type="submit" form="f-colar" class="kf-btn kf-pri">Salvar concurso</button>`,
-    aoMontar: el => { let t; const tx = $('#nc-texto', el), pr = $('#nc-previa', el);
-      const ver = () => { colado = LeitorEdital.ler(tx.value.slice(0, 200000)); const n = soma(colado, d => soma(d.blocos, b => b.itens.length || 1)); pr.innerHTML = colado.length ? `<div class="bl previa"><h3 class="bl-t">${plural(colado.length, 'disciplina', 'disciplinas')} e ${plural(n, 'assunto', 'assuntos')}</h3><ul>${colado.map(d => `<li><span>${esc(d.nome)}</span><b>${soma(d.blocos, b => b.itens.length || 1)}</b></li>`).join('')}</ul><p class="apoio">Faltou alguma? No texto, deixe o nome da disciplina em maiúsculas e com dois-pontos.</p></div>` : ''; };
+  const c = concurso(); if (!c) { janelaConcurso(); return; } colado = [];
+  abrirJanela({ titulo: 'Colar o conteúdo', contexto: nomeConc(c), alto: true, largo: true, corpo: `<form id="f-colar" class="form" autocomplete="off"><div class="kf-campo"><label class="kf-rotulo" for="nc-texto">Conteúdo programático</label><textarea id="nc-texto" class="kf-entrada" rows="10" placeholder="LÍNGUA PORTUGUESA: 1 Compreensão de textos. 2 Ortografia oficial…"></textarea></div><div id="nc-previa" aria-live="polite"></div></form>`,
+    pe: `<button type="submit" form="f-colar" class="kf-btn kf-pri">Adicionar ao edital</button>`,
+    aoMontar: el => { let t; const tx = $('#nc-texto', el), pr = $('#nc-previa', el), quantos = d => soma(d.blocos, b => b.itens.length || 1);
+      const ver = () => { colado = LeitorEdital.ler(tx.value.slice(0, 400000)); pr.innerHTML = colado.length ? `<div class="bl previa"><h3 class="bl-t">${plural(colado.length, 'disciplina', 'disciplinas')} e ${plural(soma(colado, quantos), 'assunto', 'assuntos')}</h3><ul>${colado.map(d => `<li><span>${esc(d.nome)}</span><b>${quantos(d)}</b></li>`).join('')}</ul><p class="apoio">Faltou alguma? No texto, deixe o nome da disciplina em maiúsculas e com dois-pontos. Depois de adicionar, dá para editar cada uma.</p></div>` : ''; };
       tx.addEventListener('input', () => { clearTimeout(t); t = setTimeout(ver, 250); });
-      $('#f-colar', el).addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); ver(); const s = $('#nc-sigla', el);
-        if (!s.value.trim()) { KitFacil.apontar(s); return; } if (!colado.length) { KitFacil.apontar(tx); avisar('Cole o conteúdo programático do edital.'); return; }
-        const p = perfil(), c = { id: novoId(), p: p.id, sigla: s.value.trim(), orgao: '', cargo: $('#nc-cargo', el).value.trim(), banca: $('#nc-banca', el).value.trim(), dataProva: $('#nc-prova', el).value, certoErrado: $('#nc-ce', el).checked, datas: [], feitas: [],
-          conteudo: colado.map((d, i) => ['d' + (i + 1), d.nome, d.grupo, d.blocos.map(b => [b.n, b.t, b.itens.map(x => [x.n, x.t])])]) };
-        DB.concursos.push(c); p.conc = c.id; fecharJanela(); salvar(); irPara('edital'); avisar('Concurso adicionado.'); }); } });
+      $('#f-colar', el).addEventListener('submit', e => { e.preventDefault(); clearTimeout(t); ver(); if (!colado.length) { KitFacil.apontar(tx); avisar('Cole o conteúdo programático do edital.'); return; }
+        juntarEdital(c, colado); fecharJanela(); salvar(); irPara('edital'); avisar(`${plural(colado.length, 'disciplina adicionada', 'disciplinas adicionadas')}.`); }); } });
 }
-function janelaEditarConc(id) {
-  const c = DB.concursos.find(x => x.id === id); if (!c) return; const b = base(c);
-  abrirJanela({ titulo: b ? nomeConc(c) : 'Editar concurso', sub: b ? 'O edital e as datas vêm prontos no app.' : '', corpo: b ? `<dl class="dados"><div><dt>Órgão</dt><dd>${esc(c.orgao)}</dd></div><div><dt>Banca</dt><dd>${esc(c.banca)}</dd></div><div><dt>Prova</dt><dd>${fmtData(b.dataProva)}</dd></div>${b.minimos ? `<div><dt>Mínimo para passar</dt><dd>${b.minimos['Básicos']} nos básicos, ${b.minimos['Específicos']} nos específicos e ${b.minimos.total} no total</dd></div>` : ''}</dl><a class="kf-btn kf-sec" href="${esc(b.site)}" target="_blank" rel="noopener">Abrir a página da banca</a>`
-    : `<form id="f-ec" class="form" autocomplete="off"><div class="kf-campo"><label class="kf-rotulo" for="ec-sigla">Concurso</label><input id="ec-sigla" class="kf-entrada" maxlength="40" value="${esc(c.sigla)}"></div><div class="kf-campo"><label class="kf-rotulo" for="ec-cargo">Cargo</label><input id="ec-cargo" class="kf-entrada" maxlength="80" value="${esc(c.cargo)}"></div><div class="kf-campo"><label class="kf-rotulo" for="ec-prova">Data da prova</label><input type="date" id="ec-prova" value="${esc(c.dataProva)}"></div></form>`,
-    pe: `<button type="button" class="kf-btn kf-perigo-sec" data-act="excluir-conc" data-id="${esc(id)}">Excluir concurso</button>${b ? '' : '<button type="submit" form="f-ec" class="kf-btn kf-pri">Salvar concurso</button>'}`,
-    aoMontar: el => $('#f-ec', el)?.addEventListener('submit', e => { e.preventDefault(); const s = $('#ec-sigla', el); if (!s.value.trim()) { KitFacil.apontar(s); return; } Object.assign(c, { sigla: s.value.trim(), cargo: $('#ec-cargo', el).value.trim(), dataProva: $('#ec-prova', el).value }); fecharJanela(); salvar(); avisar('Concurso salvo.'); }) });
+function janelaDisciplina(id = '') {
+  const c = concurso(); if (!c) return; const d = id ? disciplina(c, id) : null, grupos = [...new Set(conteudo(c).map(x => x.grupo).filter(Boolean))];
+  abrirJanela({ titulo: d ? 'Editar disciplina' : 'Nova disciplina', contexto: nomeConc(c), alto: true, largo: true, corpo: `<form id="f-disc" class="form" autocomplete="off"><div class="par">${campo('di-nome', 'Disciplina', d && d.nome, 'Ex.: Psicologia social', 'maxlength="400"')}${campo('di-grupo', 'Parte da prova', d ? d.grupo : grupos.at(-1), 'Ex.: Específicos', 'maxlength="60"')}</div>
+      <div class="kf-campo"><label class="kf-rotulo" for="di-tx">Assuntos, um por linha</label><textarea id="di-tx" class="kf-entrada" rows="12" maxlength="200000" aria-describedby="di-aj" placeholder="1 Teorias da personalidade&#10;2 Avaliação psicológica&#10;2.1 Testes&#10;2.2 Entrevista">${esc(d ? textoDaDisciplina(d) : '')}</textarea><p class="kf-ajuda" id="di-aj">Com números como 2, 2.1 e 2.2, a linha 2 vira o título e as outras, os assuntos dele.${d ? ' O que você já marcou continua marcado.' : ''}</p></div></form>`,
+    pe: `${d ? `<button type="button" class="kf-btn kf-perigo-sec" data-act="excluir-disc" data-d="${esc(id)}">Excluir disciplina</button>` : ''}<button type="submit" form="f-disc" class="kf-btn kf-pri">Salvar disciplina</button>`,
+    aoMontar: el => $('#f-disc', el).addEventListener('submit', e => { e.preventDefault(); const n = $('#di-nome', el), t = $('#di-tx', el); for (const f of [n, t]) if (!f.value.trim()) { KitFacil.apontar(f); return; }
+      const antes = { conteudo: c.conteudo, prog: DB.prog }; edAbrir = gravarDisciplina(c, { nome: n.value, grupo: $('#di-grupo', el).value, texto: t.value, antiga: d }); fecharJanela(); salvar(); irPara('edital');
+      avisar('Disciplina salva.', d ? { label: 'Desfazer', run: () => { c.conteudo = antes.conteudo; DB.prog = antes.prog; salvar(); } } : undefined); }) });
 }
 
 /* ---------- Foco ---------- */
@@ -252,7 +288,7 @@ function colunas(S) {
 const viewDesempenho = {
   html() {
     const c = concurso(); if (!c) return cab('Desempenho', 'O que você já fez, em números.') + semConcurso();
-    const dias = dsPer, S = entre(sessoesDe(c), maisDias(hojeISO(), 1 - dias), hojeISO()), t = totais(S), D = conteudo(c), b = base(c);
+    const dias = dsPer, S = entre(sessoesDe(c), maisDias(hojeISO(), 1 - dias), hojeISO()), t = totais(S), D = conteudo(c);
     const topo = `${cab('Desempenho', 'O que você já fez, em números.')}${seletorConc()}${seg([[7, '7 dias'], [28, '4 semanas'], [84, '12 semanas']], dsPer, 'ds-per', 'Período')}`;
     if (!S.length) return topo + KitFacil.ui.vazio({ titulo: 'Nenhum estudo neste período', texto: 'Cada foco concluído aparece aqui.', icone: I.graf, acao: '<button type="button" class="kf-btn kf-comecar" data-kf-ir="foco">Iniciar foco</button>' });
     const tempo = D.map(d => [d.nome, soma(S.filter(s => s.d === d.id), s => s.min)]).filter(x => x[1]).sort((x, y) => y[1] - x[1]);
@@ -260,7 +296,7 @@ const viewDesempenho = {
     const liq = t.ac - (t.q - t.ac);
     return `${topo}<dl class="nums">${linhaNum(fmtMin(t.min), 'Tempo de estudo')}${linhaNum(plural(t.dias, 'dia', 'dias'), 'Dias com estudo')}${linhaNum(t.q.toLocaleString('pt-BR'), 'Questões')}${linhaNum(t.pct + '%', 'Acertos', `${t.ac} de ${t.q}`)}</dl>
       <section class="bl"><h2 class="bl-t">${dsPer === 7 ? 'Tempo por dia' : 'Tempo por semana'}</h2>${dsPer === 84 ? '<p class="apoio">Em horas. A data é o começo de cada semana.</p>' : dsPer === 28 ? '<p class="apoio">A data é o começo de cada semana.</p>' : ''}${colunas(S)}</section>
-      ${c.certoErrado && t.q ? `<section class="bl"><h2 class="bl-t">Na conta da banca</h2><p>Cada erro desconta um acerto: <b>${liq} de ${t.q} pontos</b>, ou ${pct(liq, t.q)}%.${b && b.minimos ? ` O mínimo do edital é ${b.minimos.total} de ${soma(Object.values(b.itens), x => x)} pontos, ou ${pct(b.minimos.total, soma(Object.values(b.itens), x => x))}%.` : ''}</p></section>` : ''}
+      ${c.certoErrado && t.q ? `<section class="bl"><h2 class="bl-t">Na conta da banca</h2><p>Cada erro desconta um acerto: <b>${liq} de ${t.q} pontos</b>, ou ${pct(liq, t.q)}%.${c.minimo && c.total ? ` O mínimo do edital é ${c.minimo} de ${c.total} pontos, ou ${pct(c.minimo, c.total)}%.` : ''}</p></section>` : ''}
       <div class="grade2">${tempo.length ? `<section class="bl"><h2 class="bl-t">Tempo por disciplina</h2>${barrasH(tempo, fmtMin)}</section>` : ''}${ac.length ? `<section class="bl"><h2 class="bl-t">Acertos por disciplina</h2><ul class="bh">${ac.map(x => `<li><span class="prog-l"><span>${esc(x.n)}</span><b>${x.t.pct}% <small>${x.t.ac} de ${x.t.q}</small></b></span><span class="barra lisa" aria-hidden="true"><i style="width:${x.t.pct}%"></i></span></li>`).join('')}</ul></section>` : ''}</div>`;
   }, ligar: ligarSeletor,
 };
@@ -279,22 +315,10 @@ const viewRadar = {
     const L = meus('concursos'), topo = cab('Radar', 'As datas dos concursos que você acompanha.', `<button type="button" class="kf-btn kf-pri" data-act="novo-radar">${I.mais}Acompanhar concurso</button>`);
     if (!L.length) return topo + KitFacil.ui.vazio({ titulo: 'Nenhum concurso no radar', texto: 'Adicione o seu concurso ou só as datas de um que você quer acompanhar.', icone: I.radar, acao: '<button type="button" class="kf-btn kf-comecar" data-act="novo-conc">Adicionar concurso</button>' });
     const D = proximasDatas(L);
-    return `${topo}<div class="grade2 rd-g"><div class="lado"><section class="bl rd-bl">${desenhoRadar(L)}<p class="apoio">No centro, hoje. Perto do centro, o que vem antes.</p></section><section class="bl"><h2 class="bl-t">Concursos no radar</h2><ul class="lista">${L.map(c => { const s = situacao(c); return `<li><button type="button" class="lin" data-act="${c.radar ? 'editar-radar' : 'editar-conc'}" data-id="${esc(c.id)}"><i class="pt ${s[0]}"></i><span class="lin-tx"><b>${esc(nomeConc(c))}</b><small>${s[1]}${c.radar ? '' : ' · com edital'}</small></span>${I.seta}</button></li>`; }).join('')}</ul></section></div>
+    return `${topo}<div class="grade2 rd-g"><div class="lado"><section class="bl rd-bl">${desenhoRadar(L)}<p class="apoio">No centro, hoje. Perto do centro, o que vem antes.</p></section><section class="bl"><h2 class="bl-t">Concursos no radar</h2><ul class="lista">${L.map(c => { const s = situacao(c); return `<li><button type="button" class="lin" data-act="editar-conc" data-id="${esc(c.id)}"><i class="pt ${s[0]}"></i><span class="lin-tx"><b>${esc(nomeConc(c))}</b><small>${s[1]}${c.radar ? ' · só as datas' : ''}</small></span>${I.seta}</button></li>`; }).join('')}</ul></section></div>
       <section class="bl"><h2 class="bl-t">Próximas datas</h2>${D.length ? `<ul class="datas">${D.map(d => `<li class="${d.feita ? 'feita' : ''}"><span class="dt-q"><b>${deISO(d.ini).getDate()}</b>${MESES[deISO(d.ini).getMonth()]}</span><span class="lin-tx"><b>${esc(d.c.sigla)}: ${esc(d.titulo)}</b><small>${fmtPeriodo(d)} · ${quandoData(d)}${d.nota ? '<br>' + esc(d.nota) : ''}</small></span>${PEDE_ACAO.has(d.tipo) ? `<button type="button" class="kf-btn kf-sec kf-p" data-act="data-feita" data-c="${esc(d.c.id)}" data-id="${esc(d.id)}" aria-pressed="${d.feita}" aria-label="${d.tipo === 'taxa' ? 'Paguei a taxa' : 'Fiz a inscrição'}: ${esc(d.c.sigla)}">${d.feita ? I.check + 'Feito' : d.tipo === 'taxa' ? 'Paguei' : 'Fiz'}</button>` : ''}</li>`).join('')}</ul>` : '<p class="apoio">Nenhuma data pela frente.</p>'}</section></div>
-      <p class="apoio">O app não procura editais sozinho. As datas dos editais prontos vêm com o app; confira sempre no site da banca.</p>`;
+      <p class="apoio">O app não procura editais sozinho. As datas são as que você anotou: confira sempre no site da banca.</p>`;
   },
 };
-function janelaRadar(c) {
-  const D = t => (c && c.datas.find(d => d.tipo === t)) || {}, i = D('inscricao');
-  const dt = (id, r, v) => `<div class="kf-campo"><label class="kf-rotulo" for="${id}">${r}</label><input type="date" id="${id}" value="${esc(v || '')}"></div>`;
-  abrirJanela({ titulo: c ? 'Editar concurso' : 'Acompanhar concurso', sub: 'Só as datas, sem o edital.', alto: true, corpo: `<form id="f-rad" class="form" autocomplete="off"><div class="kf-campo"><label class="kf-rotulo" for="ra-s">Concurso</label><input id="ra-s" class="kf-entrada" maxlength="40" placeholder="Ex.: Receita Federal" value="${esc(c ? c.sigla : '')}"></div><div class="kf-campo"><label class="kf-rotulo" for="ra-c">Cargo</label><input id="ra-c" class="kf-entrada" maxlength="80" placeholder="Ex.: Analista" value="${esc(c ? c.cargo : '')}"></div>
-      <div class="par">${dt('ra-i', 'Inscrições: começo', i.ini)}${dt('ra-f', 'Inscrições: fim', i.fim)}</div><div class="par">${dt('ra-t', 'Pagamento da taxa', D('taxa').ini)}${dt('ra-p', 'Prova', D('prova').ini)}</div></form>`,
-    pe: `${c ? `<button type="button" class="kf-btn kf-perigo-sec" data-act="excluir-conc" data-id="${esc(c.id)}">Excluir concurso</button>` : ''}<button type="submit" form="f-rad" class="kf-btn kf-pri">Salvar concurso</button>`,
-    aoMontar: el => $('#f-rad', el).addEventListener('submit', e => { e.preventDefault(); const v = id => $('#' + id, el).value.trim(); if (!v('ra-s')) { KitFacil.apontar($('#ra-s', el)); return; }
-      const a = v('ra-i'), f = v('ra-f'); if (a && f && f < a) { avisar('O fim das inscrições vem antes do começo.'); return; }
-      const datas = []; if (a || f) datas.push({ id: 'insc', tipo: 'inscricao', titulo: 'Inscrições', ini: a || f, ...(f ? { fim: f } : {}) }); if (v('ra-t')) datas.push({ id: 'taxa', tipo: 'taxa', titulo: 'Último dia para pagar a taxa', ini: v('ra-t') }); if (v('ra-p')) datas.push({ id: 'prova', tipo: 'prova', titulo: 'Prova', ini: v('ra-p') });
-      const n = { sigla: v('ra-s'), cargo: v('ra-c'), datas }; if (c) Object.assign(c, n); else DB.concursos.push({ id: novoId(), p: perfil().id, radar: true, orgao: '', banca: '', dataProva: '', feitas: [], ...n });
-      fecharJanela(); salvar(); avisar('Concurso no radar.'); }) });
-}
 const viewMais = { html: () => `${cab('Mais', 'Desempenho, radar e ajustes.')}${KitFacil.nav.mais({ linhas: [
   { id: 'desempenho', titulo: 'Desempenho', texto: 'Tempo, questões e acertos', icone: I.graf }, { id: 'radar', titulo: 'Radar', texto: 'Inscrições, taxas e provas', icone: I.radar }] })}` };
