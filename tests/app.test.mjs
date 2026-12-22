@@ -179,7 +179,7 @@ test('Ajustes: a conta é a do Google e nada fala em GitHub', async () => {
   const google = googleFalso(), a = await abrir(amb, { google }), p = a.page; await entrar(p); await p.evaluate(() => irPara('ajustes'));
   for (const s of ['conta', 'sincronizacao', 'privacidade']) assert.doesNotMatch(await p.locator(`[data-kf-aj-sec="${s}"]`).evaluate(e => e.textContent), /GitHub|gist/, s);
   assert.equal(await texto(p, '[data-conta-resumo="conta"]'), 'pessoa@exemplo.org');
-  await p.evaluate(() => KitFacil.ajustes.abrir('privacidade')); await p.locator('[data-kf="restaurar-fabrica"]').click(); await p.getByRole('button', { name: 'Apagar e recomeçar' }).click(); await p.waitForFunction(() => typeof DB !== 'undefined' && !DB.perfis.length && !CONTA.ligada()); assert.equal(google.docs.size, 1); await fim(a);
+  await p.evaluate(() => KitFacil.ajustes.abrir('privacidade')); await p.locator('[data-kf="restaurar-fabrica"]').click(); await p.getByRole('button', { name: 'Apagar e recomeçar' }).click(); await p.waitForFunction(() => typeof DB !== 'undefined' && typeof CONTA !== 'undefined' && !DB.perfis.length && !CONTA.ligada()); assert.equal(google.docs.size, 1); await fim(a);
 });
 
 test('cópia de segurança: baixa e restaura tudo', async () => {
