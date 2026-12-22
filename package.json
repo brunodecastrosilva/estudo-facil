@@ -1,12 +1,12 @@
 {
   "name": "estudo-facil",
-  "version": "2.0.0",
-  "description": "Estudo Fácil: app de estudo para concursos, para celular, tablet e computador (em reconstrução). Projeto Fácil.",
+  "version": "2.1.0",
+  "description": "Estudo Fácil: o edital do concurso organizado por assunto, para celular, tablet e computador. Projeto Fácil.",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node comum/servidor.mjs",
-    "test": "node --test --test-concurrency=1 --test-force-exit comum/testes/kit.test.mjs",
+    "test": "node comum/testar.mjs",
     "verificar": "node comum/verificar.mjs",
     "testar-regras": "node comum/testar-regras.mjs",
     "test:kit": "node comum/testar.mjs"

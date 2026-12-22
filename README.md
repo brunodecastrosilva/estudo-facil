@@ -1,14 +1,31 @@
 # Estudo Fácil
 
-App de estudo para concursos, para celular, tablet e computador. **Está sendo refeito do zero** (desde 22/12/2026):
-o app antigo saiu da `main` e continua no histórico do Git, até a versão 1.20.5.
+App de estudo para concursos, para celular, tablet e computador. Funciona sem internet e sem cadastro.
 
 A versão está no `package.json` · endereço: <https://brunodecastrosilva.github.io/estudo-facil/>
 
+- **Painel:** meta do dia, próximo assunto, dias até a prova e progresso por disciplina.
+- **Edital:** o conteúdo programático em assuntos para marcar, com revisão em 1, 7 e 30 dias. Há editais prontos, e dá
+  para colar o de qualquer concurso.
+- **Foco:** 25 ou 50 minutos, ou tempo livre, por assunto.
+- **Erros:** caderno que volta em 1, 3, 7, 15 e 30 dias.
+- **Desempenho e Radar:** tempo e acertos por disciplina; inscrições, taxas e provas.
+- **Perfis:** cada pessoa com os seus concursos, a sua meta e a sua cor.
+
 Faz parte do **Projeto Fácil**, fora da família comercial, e segue o [Código do Projeto Fácil](comum/CODIGO.md).
 
-## Enquanto o app novo não fica pronto
+## Arquivos
 
-- O endereço mostra uma página simples, e o `sw.js` apaga do aparelho o app antigo que estava guardado.
-- Os testes automáticos rodam só os do Kit Fácil, porque ainda não há app para a verificação do padrão conferir.
-  Isso volta ao normal na primeira versão do app novo.
+| Arquivo | O que tem |
+|---|---|
+| `dados.js` | motor: perfis, concursos, revisões, sessões, erros, datas e sincronização |
+| `telas.js` | as telas e as janelas |
+| `casca.js` | navegação, ações, Ajustes, apresentação e arranque |
+| `editais.js` | editais prontos, gerado por `ferramentas/montar-editais.mjs` |
+| `leitor.js` | leitor do edital colado |
+| `comum/` | Kit Fácil, igual em todos os apps; não se edita aqui |
+
+## Desenvolvimento
+
+`npm install`, `node comum/servidor.mjs` para abrir, `node comum/verificar.mjs` e `npm test` antes de publicar.
+Tudo vai direto para a `main`. O app antigo está no histórico do Git, até a versão 1.20.5.
