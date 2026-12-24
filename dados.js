@@ -2,7 +2,7 @@
    As telas ficam em telas.js; a moldura, os Ajustes e a abertura, em casca.js; o leitor de edital
    colado, em leitor.js; o login com o Google e a nuvem, em conta.js. Nenhum concurso vem no código. */
 "use strict";
-const VERSAO = '2.2.0';
+const VERSAO = '2.2.1';
 const KEY = 'estudofacil.';
 
 /* ---------- utilidades ---------- */
@@ -236,7 +236,7 @@ KitFacil.iniciar({
   tela: () => (typeof tab !== 'undefined' ? tab : 'painel'), exemploDados: 'os perfis, os concursos e o que cada um estudou',
   abrirAjustes: secao => { if (secao || tab !== 'ajustes') abrirAjustes(); else fecharAjustes(); },
   emAjustes: () => typeof tab !== 'undefined' && tab === 'ajustes',
-  novidades: [{ versao: '2.2.0', itens: ['Entre com a sua conta Google e tenha os seus estudos no celular, no tablet e no computador.', 'O app não traz mais nenhum concurso pronto: você cadastra o seu, com as datas, as regras da prova e o edital.', 'O edital pode ser colado, digitado ou editado, disciplina por disciplina.'] }],
+  novidades: [{ versao: '2.2.1', itens: ['Em Sobre o aplicativo, a lista de outros apps da família está atualizada.'] }, { versao: '2.2.0', itens: ['Entre com a sua conta Google e tenha os seus estudos no celular, no tablet e no computador.', 'O app não traz mais nenhum concurso pronto: você cadastra o seu, com as datas, as regras da prova e o edital.', 'O edital pode ser colado, digitado ou editado, disciplina por disciplina.'] }],
   ocupado: () => KitFacil.abertura.ativa(),
   copia: { descricao: 'Baixe um arquivo com todos os perfis deste aparelho: concursos, assuntos, sessões e erros.', baixar: () => KitFacil.copia.baixar({ v: 5, ...dadosSync() }, 5), restaurar: f => restaurarCopia(f) },
   textos: { notificacoes: 'O Estudo Fácil não envia notificações. O que há para revisar aparece no Painel.' },

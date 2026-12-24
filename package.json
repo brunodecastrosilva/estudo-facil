@@ -1,6 +1,6 @@
 {
   "name": "estudo-facil",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Estudo Fácil: o edital do concurso organizado por assunto, para celular, tablet e computador. Projeto Fácil.",
   "private": true,
   "type": "module",

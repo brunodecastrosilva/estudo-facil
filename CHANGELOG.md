@@ -3,6 +3,11 @@
 Formato: versão, data e o que muda para quem usa. Versões no formato `maior.menor.correção`. O histórico do app
 antigo (até a 1.20.5) está no Git.
 
+## 2.2.1 · 2026-12-24
+
+- **Sobre o aplicativo:** o Elétrica Fácil saiu do Projeto Fácil e não aparece mais em "Outros apps da família".
+- Kit Fácil 0.9.6 e Código 0.15.3, iguais nos três apps.
+
 ## 2.2.0 · 2026-12-22
 
 - Entrar com a conta Google: os estudos ficam na conta de cada pessoa e aparecem no celular, no tablet e no computador.
